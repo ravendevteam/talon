@@ -7,6 +7,9 @@
     },
     "app": {
         "install_overlay": {
+            "unpin_microsoft_store": "Odpinanie Microsoft Store od paska zadań...",
+            "remove_whatsapp": "Usuwanie aplikacji WhatsApp...",
+            "remove_linkedin": "Usuwanie aplikacji LinkedIn...",
             "title": "Trwa instalacja Talona",
             "guidance": "Prosimy nie dotykać klawiatury i myszy. W tle możesz zobaczyć, jak Talon pracuje.",
             "remove_edge": "Permanentne usuwanie Microsoft Edge...",
@@ -74,6 +77,14 @@
             "text": "Odinstaluj Outlook i OneDrivea",
             "tooltip": "Odinstalowuje aplikację Outlooka oraz OneDrivea, ponieważ większość osób z nich nie korzysta. Jeżeli chcesz, możesz je zainstalować z powrotem."
         },
+        "remove_whatsapp": {
+            "text": "Usuń WhatsApp",
+            "tooltip": "Usuwa aplikację WhatsApp dla bieżącego użytkownika i zapobiega jej automatycznej instalacji dla nowych użytkowników."
+        },
+        "remove_linkedin": {
+            "text": "Usuń LinkedIn",
+            "tooltip": "Usuwa aplikację LinkedIn dla bieżącego użytkownika i zapobiega jej automatycznej instalacji dla nowych użytkowników."
+        },
         "browser_installation": {
             "text": "Zainstaluj przeglądarkę internetową",
             "text_with_browser": "Zainstaluj przeglądarkę internetową: {browser_name}",
@@ -86,6 +97,10 @@
         "debloat_windows_phase_two": {
             "text": "Druga faza odchudzania Windowsa (Win11Debloat)",
             "tooltip": "Talon używa popularnego narzędzia, Win11Debloat autorstwa Raphire, jako część procesu odchudzania. Cały proces jest zautomatyzowany, więc nie musisz robić nic. Usunięcie tego kroku jest niezalecane."
+        },
+        "unpin_microsoft_store": {
+            "text": "Odepnij Microsoft Store od paska zadań",
+            "tooltip": "Jednorazowo odpina Microsoft Store od paska zadań bieżącego użytkownika. Aplikacja pozostaje zainstalowana i można ją ponownie przypiąć."
         },
         "registry_tweaks": {
             "text": "Wprowadź zmiany wizualne pulpitu",
@@ -114,6 +129,8 @@
         }
     },
     "errors": {
+        "store_unpin_failed": "Nie udało się odpiąć Microsoft Store od paska zadań.\n{error}",
+        "app_removal_failed": "Nie udało się usunąć aplikacji {app}.\n{error}",
         "dialog_title": "Błąd",
         "stop_installation": "Zatrzymaj instalację",
         "continue_anyways": "Kontynuuj mimo to",

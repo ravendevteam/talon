@@ -244,7 +244,8 @@ def _remove_edge():
             roots, root_failures = shortcut_roots()
             failures.extend(root_failures)
             perform("Remove Edge shortcuts", remove_shortcuts, roots,
-                    allowed_executable_roots=application_roots, executable_names=_EDGE_EXECUTABLES)
+                    allowed_executable_roots=application_roots, executable_names=_EDGE_EXECUTABLES,
+                    taskbar_shortcut="Microsoft Edge.lnk")
         except Exception as error:
             logger.exception("Unable to discover Edge shortcut directories")
             failures.append(f"Edge shortcut directories: {error}")

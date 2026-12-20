@@ -7,6 +7,9 @@
     },
     "app": {
         "install_overlay": {
+            "unpin_microsoft_store": "टास्कबारवरून Microsoft Store अनपिन करत आहे...",
+            "remove_whatsapp": "WhatsApp काढत आहे...",
+            "remove_linkedin": "LinkedIn काढत आहे...",
             "title": "Talon इन्स्टॉल होत आहे",
             "guidance": "कृपया keyboard किंवा mouse वापरू नका. Talon काम करत असताना तुम्ही प्रक्रिया पाहू शकता.",
             "remove_edge": "Microsoft Edge कायमचे काढून टाकत आहे...",
@@ -74,6 +77,14 @@
             "text": "Outlook आणि OneDrive अनइन्स्टॉल करा",
             "tooltip": "Outlook app आणि OneDrive अनइन्स्टॉल केले जातील. अनेक लोक हे वापरत नाहीत. नंतर गरज पडल्यास पुन्हा इन्स्टॉल करू शकता."
         },
+        "remove_whatsapp": {
+            "text": "WhatsApp काढा",
+            "tooltip": "सध्याच्या वापरकर्त्यासाठी WhatsApp ॲप काढते आणि नवीन वापरकर्त्यांसाठी ते आपोआप इन्स्टॉल होण्यापासून प्रतिबंधित करते."
+        },
+        "remove_linkedin": {
+            "text": "LinkedIn काढा",
+            "tooltip": "सध्याच्या वापरकर्त्यासाठी LinkedIn ॲप काढते आणि नवीन वापरकर्त्यांसाठी ते आपोआप इन्स्टॉल होण्यापासून प्रतिबंधित करते."
+        },
         "browser_installation": {
             "text": "Web browser इन्स्टॉल करा",
             "text_with_browser": "Web browser इन्स्टॉल करा: {browser_name}",
@@ -86,6 +97,10 @@
         "debloat_windows_phase_two": {
             "text": "Windows debloat प्रक्रिया फेज २ (Win11Debloat)",
             "tooltip": "Talon डीब्लोट प्रक्रियेसाठी Raphire चे Win11Debloat tool वापरते. पूर्ण प्रक्रिया ऑटोमॅटिक आहे. हा स्टेप काढू नये अशी शिफारस आहे"
+        },
+        "unpin_microsoft_store": {
+            "text": "टास्कबारवरून Microsoft Store अनपिन करा",
+            "tooltip": "सध्याच्या वापरकर्त्याच्या टास्कबारवरून Microsoft Store एकदा अनपिन करते. ॲप इन्स्टॉल केलेले राहते आणि तुम्ही ते पुन्हा पिन करू शकता."
         },
         "registry_tweaks": {
             "text": "Desktop वर visual tweaks लागू करा",
@@ -114,6 +129,8 @@
         }
     },
     "errors": {
+        "store_unpin_failed": "टास्कबारवरून Microsoft Store अनपिन करता आले नाही.\n{error}",
+        "app_removal_failed": "{app} काढता आले नाही.\n{error}",
         "dialog_title": "Error",
         "stop_installation": "इन्स्टॉलेशन थांबवा",
         "continue_anyways": "तरीही continue करा",

@@ -7,6 +7,9 @@
     },
     "app": {
         "install_overlay": {
+            "unpin_microsoft_store": "Desanclando Microsoft Store de la barra de tareas...",
+            "remove_whatsapp": "Quitando WhatsApp...",
+            "remove_linkedin": "Quitando LinkedIn...",
             "title": "Talon se está instalando",
             "guidance": "Por favor, no uses el teclado ni el mouse. Puedes observar mientras Talon trabaja.",
             "remove_edge": "Eliminando Microsoft Edge permanentemente...",
@@ -73,6 +76,14 @@
             "text": "Desinstalar Outlook y OneDrive",
             "tooltip": "Desinstala la aplicación Outlook y OneDrive, ya que muchas personas no los utilizan. Siempre puedes reinstalarlos tú mismo si lo deseas."
         },
+        "remove_whatsapp": {
+            "text": "Quitar WhatsApp",
+            "tooltip": "Quita la aplicación de WhatsApp del usuario actual y evita que se instale automáticamente para los nuevos usuarios."
+        },
+        "remove_linkedin": {
+            "text": "Quitar LinkedIn",
+            "tooltip": "Quita la aplicación de LinkedIn del usuario actual y evita que se instale automáticamente para los nuevos usuarios."
+        },
         "browser_installation": {
             "text": "Instalar navegador web",
             "text_with_browser": "Instalar navegador web: {browser_name}",
@@ -85,6 +96,10 @@
         "debloat_windows_phase_two": {
             "text": "Eliminar bloat de Windows fase dos (Win11Debloat)",
             "tooltip": "Talon utiliza una herramienta popular y consolidada, Win11Debloat de Raphire, como parte de su proceso de eliminación de bloat. Todo el proceso está automatizado, así que no necesitas hacer nada. No se recomienda eliminar este paso."
+        },
+        "unpin_microsoft_store": {
+            "text": "Desanclar Microsoft Store de la barra de tareas",
+            "tooltip": "Desancla Microsoft Store de la barra de tareas del usuario actual una sola vez. La aplicación sigue instalada y puedes volver a anclarla."
         },
         "registry_tweaks": {
             "text": "Realizar ajustes visuales al escritorio",
@@ -113,6 +128,8 @@
         }
     },
     "errors": {
+        "store_unpin_failed": "No se pudo desanclar Microsoft Store de la barra de tareas.\n{error}",
+        "app_removal_failed": "No se pudo quitar {app}.\n{error}",
         "dialog_title": "Error",
         "stop_installation": "Detener instalación",
         "continue_anyways": "Continuar de todos modos",

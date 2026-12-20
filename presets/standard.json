@@ -11,10 +11,13 @@
   "items": [
     {"key": "remove-edge-permanently", "enabled": true},
     {"key": "uninstall-outlook-onedrive", "enabled": true},
+    {"key": "remove-whatsapp", "enabled": true},
+    {"key": "remove-linkedin", "enabled": true},
     {"key": "browser-installation", "enabled": true},
     {"key": "program-installation", "enabled": false},
     {"key": "debloat-windows-phase-one", "enabled": true},
     {"key": "debloat-windows-phase-two", "enabled": true},
+    {"key": "unpin-microsoft-store", "enabled": true},
     {"key": "registry-tweaks", "enabled": true},
     {"key": "configure-updates", "enabled": true},
     {"key": "group-policy", "enabled": false},

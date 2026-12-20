@@ -7,6 +7,9 @@
     },
     "app": {
         "install_overlay": {
+            "unpin_microsoft_store": "टास्कबार से Microsoft Store को अनपिन किया जा रहा है...",
+            "remove_whatsapp": "WhatsApp हटाया जा रहा है...",
+            "remove_linkedin": "LinkedIn हटाया जा रहा है...",
             "title": "Talon इंस्टॉल हो रहा है",
             "guidance": "कृपया अपना कीबोर्ड या माउस का उपयोग न करें। आप Talon को काम करते हुए देख सकते हैं।",
             "remove_edge": "Microsoft Edge को स्थायी रूप से हटाया जा रहा है...",
@@ -74,6 +77,14 @@
             "text": "Outlook और OneDrive को अनइंस्टॉल करें",
             "tooltip": "Outlook app और OneDrive को अनइंस्टॉल करता है, क्योंकि बहुत से लोग उनका उपयोग नहीं करते हैं। यदि आप चाहें तो आप उन्हें स्वयं दोबारा इंस्टॉल कर सकते हैं।"
         },
+        "remove_whatsapp": {
+            "text": "WhatsApp हटाएँ",
+            "tooltip": "मौजूदा उपयोगकर्ता के लिए WhatsApp ऐप हटाता है और नए उपयोगकर्ताओं के लिए इसे अपने आप इंस्टॉल होने से रोकता है।"
+        },
+        "remove_linkedin": {
+            "text": "LinkedIn हटाएँ",
+            "tooltip": "मौजूदा उपयोगकर्ता के लिए LinkedIn ऐप हटाता है और नए उपयोगकर्ताओं के लिए इसे अपने आप इंस्टॉल होने से रोकता है।"
+        },
         "browser_installation": {
             "text": "Web browser इंस्टॉल करें",
             "text_with_browser": "Web browser इंस्टॉल करें: {browser_name}",
@@ -86,6 +97,10 @@
         "debloat_windows_phase_two": {
             "text": "Windows को Debloat करना फेज़ दो (Win11Debloat)",
             "tooltip": "Talon अपने Debloating प्रक्रिया के हिस्से के रूप में Raphire द्वारा एक लोकप्रिय और प्रसिद्ध टूल, Win11Debloat का उपयोग करता है। पूरी प्रक्रिया अपने आप होती है, इसलिए आपको कुछ भी करने की आवश्यकता नहीं है। इस फेज़ को हटाने की सिफारिश नहीं की जाती है।"
+        },
+        "unpin_microsoft_store": {
+            "text": "टास्कबार से Microsoft Store को अनपिन करें",
+            "tooltip": "मौजूदा उपयोगकर्ता के टास्कबार से Microsoft Store को एक बार अनपिन करता है। ऐप इंस्टॉल रहता है और आप उसे फिर से पिन कर सकते हैं।"
         },
         "registry_tweaks": {
             "text": "Desktop में visual बदलाव करें",
@@ -114,6 +129,8 @@
         }
     },
     "errors": {
+        "store_unpin_failed": "टास्कबार से Microsoft Store को अनपिन नहीं किया जा सका।\n{error}",
+        "app_removal_failed": "{app} हटाया नहीं जा सका।\n{error}",
         "dialog_title": "त्रुटि",
         "stop_installation": "इन्स्टॉलेशन रोकें",
         "continue_anyways": "फिर भी continue करें",

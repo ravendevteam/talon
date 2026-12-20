@@ -25,11 +25,13 @@ from utilities.util_admin_check import ensure_admin
 import preinstall_components.pre_checks as pre_checks
 import debloat_components.debloat_remove_edge as debloat_remove_edge
 import debloat_components.debloat_uninstall_outlook_onedrive as debloat_uninstall_outlook_onedrive
+import debloat_components.debloat_remove_apps as debloat_remove_apps
 import debloat_components.debloat_browser_installation as debloat_browser_installation
 import debloat_components.debloat_program_installation as debloat_program_installation
 import debloat_components.debloat_group_policy as debloat_group_policy
 import debloat_components.debloat_execute_winutil as debloat_execute_winutil
 import debloat_components.debloat_execute_win11debloat as debloat_execute_win11debloat
+import debloat_components.debloat_unpin_microsoft_store as debloat_unpin_microsoft_store
 import debloat_components.debloat_execute_external_scripts as external_scripts
 import debloat_components.debloat_registry_tweaks as debloat_registry_tweaks
 import debloat_components.debloat_configure_updates as debloat_configure_updates
@@ -54,6 +56,16 @@ DEBLOAT_STEPS = [
 		debloat_uninstall_outlook_onedrive.main,
 	),
 	(
+		"remove-whatsapp",
+		"app.install_overlay.remove_whatsapp",
+		debloat_remove_apps.remove_whatsapp,
+	),
+	(
+		"remove-linkedin",
+		"app.install_overlay.remove_linkedin",
+		debloat_remove_apps.remove_linkedin,
+	),
+	(
 		"browser-installation",
 		"app.install_overlay.browser_installation",
 		debloat_browser_installation.main,
@@ -72,6 +84,11 @@ DEBLOAT_STEPS = [
 		"debloat-windows-phase-two",
 		"app.install_overlay.debloat_windows_phase_two",
 		debloat_execute_win11debloat.main,
+	),
+	(
+		"unpin-microsoft-store",
+		"app.install_overlay.unpin_microsoft_store",
+		debloat_unpin_microsoft_store.main,
 	),
 	(
 		"registry-tweaks",
@@ -284,7 +301,7 @@ def _validate_execution_step_metadata(plan: dict, execution_steps, args, externa
 			resolve_update_settings()
 		except (OSError, ValueError) as error:
 			raise ValueError(f"{t('steps.configure_updates.text')}: {error}") from error
-	external_scripts.validate_bundled_scripts(plan)
+	external_scripts.prepare_bundled_scripts(plan)
 
 
 def _execution_config_path(args, plan: dict):

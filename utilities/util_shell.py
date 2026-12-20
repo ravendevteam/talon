@@ -8,6 +8,7 @@ from ctypes import wintypes
 from functools import lru_cache
 
 from utilities.util_logger import logger
+from utilities.util_powershell_handler import run_powershell_command
 
 
 class _GUID(ctypes.Structure):
@@ -335,10 +336,26 @@ def _read_shortcut(path, ole, *, structured=False):
                 _com_method(pointer, 2, wintypes.ULONG)(pointer)
 
 
+def _known_folder(identifier):
+    _, ole, shell = _libraries()
+    path = ctypes.c_void_p()
+    try:
+        guid = _GUID.parse(identifier)
+        _check_hresult(shell.SHGetKnownFolderPath(ctypes.byref(guid), 0x00004000, None, ctypes.byref(path)))
+        if not path:
+            raise OSError(f"Missing path for Windows known folder {identifier}")
+        value = ctypes.wstring_at(path)
+        if not os.path.isabs(value):
+            raise ValueError(f"Invalid Windows known folder path: {value!r}")
+        return value
+    finally:
+        if path:
+            ole.CoTaskMemFree(path)
+
+
 def shortcut_roots():
     failures = []
     roots = []
-    _, ole, shell = _libraries()
     folders = (
         ("Common Programs", "0139d44e-6afe-49f2-8690-3dafcae6ffb8"),
         ("Programs", "a77f5d77-2e2b-44c3-a6a2-aba601054a51"),
@@ -346,18 +363,12 @@ def shortcut_roots():
         ("Desktop", "b4bfcc3a-db2c-424c-b029-7fe99a87c641"),
     )
     for name, identifier in folders:
-        path = ctypes.c_void_p()
         try:
-            guid = _GUID.parse(identifier)
-            _check_hresult(shell.SHGetKnownFolderPath(ctypes.byref(guid), 0x00004000, None, ctypes.byref(path)))
-            value = ctypes.wstring_at(path)
-            if value and value not in roots:
+            value = _known_folder(identifier)
+            if value not in roots:
                 roots.append(value)
         except Exception as error:
             _failure(failures, f"Unable to locate {name} shortcuts", error)
-        finally:
-            if path:
-                ole.CoTaskMemFree(path)
     return roots, failures
 
 
@@ -375,8 +386,53 @@ def _checked_shortcut_path(root, path):
     return details
 
 
+def unpin_from_taskbar(folder, item):
+    _, _, shell = _libraries()
+    user = ctypes.WinDLL("user32", use_last_error=True)
+    user.LoadStringW.argtypes = [wintypes.HINSTANCE, wintypes.UINT, wintypes.LPWSTR, ctypes.c_int]
+    user.LoadStringW.restype = ctypes.c_int
+    label = ctypes.create_unicode_buffer(512)
+    if not user.LoadStringW(shell._handle, 5387, label, len(label)):
+        raise OSError("Windows did not provide the localized taskbar unpin command")
+    logger.info("Checking taskbar pin for %s", item)
+    run_powershell_command(r"""
+$ErrorActionPreference = 'Stop'
+$shell = New-Object -ComObject Shell.Application
+$folder = $shell.NameSpace($env:TALON_PIN_FOLDER)
+if ($null -eq $folder) { throw 'Unable to access the Windows Shell folder' }
+function Get-TalonUnpinVerb {
+    $item = $folder.ParseName($env:TALON_PIN_ITEM)
+    if ($null -eq $item) { return }
+    foreach ($verb in $item.Verbs()) {
+        if ($verb.Name -and $verb.Name.Replace('&', '').Trim() -eq $env:TALON_UNPIN_LABEL) {
+            return $verb
+        }
+    }
+}
+$unpin = Get-TalonUnpinVerb
+if ($null -eq $unpin) {
+    Write-Output 'No matching taskbar unpin command is available. Skipping.'
+    exit 0
+}
+$unpin.DoIt()
+for ($i = 0; $i -lt 10; $i++) {
+    Start-Sleep -Milliseconds 200
+    if ($null -eq (Get-TalonUnpinVerb)) {
+        Write-Output 'Taskbar unpin command completed.'
+        exit 0
+    }
+}
+throw 'Explorer still offers the taskbar unpin command after the request'
+""", timeout=15, env={
+        **os.environ,
+        "TALON_PIN_FOLDER": folder,
+        "TALON_PIN_ITEM": item,
+        "TALON_UNPIN_LABEL": label.value.replace("&", "").strip(),
+    })
+
+
 def remove_shortcuts(roots, patterns=(), *, allowed_executable_roots=None,
-                     executable_names=None, exact_executable_paths=None):
+                     executable_names=None, exact_executable_paths=None, taskbar_shortcut=None):
     failures = []
     allowed_roots = None if allowed_executable_roots is None else tuple(map(_executable_path, allowed_executable_roots))
     exact_paths = None if exact_executable_paths is None else frozenset(map(_executable_path, exact_executable_paths))
@@ -386,9 +442,52 @@ def remove_shortcuts(roots, patterns=(), *, allowed_executable_roots=None,
         raise ValueError("Executable names are required when selecting shortcuts by executable root")
     if names is not None and not restricted:
         raise ValueError("Shortcut executable names require selected executable paths or roots")
+    if taskbar_shortcut is not None and (
+        not restricted or os.path.basename(taskbar_shortcut) != taskbar_shortcut
+        or ":" in taskbar_shortcut or not taskbar_shortcut.casefold().endswith(".lnk")
+    ):
+        raise ValueError("Taskbar cleanup requires an exact shortcut filename and selected executable paths or roots")
     kernel, _, _ = _libraries()
+
+    def remove_link(root, path, ole, *, taskbar=False):
+        try:
+            if not stat.S_ISREG(_checked_shortcut_path(root, path).st_mode):
+                raise ValueError(f"Shortcut is not a regular file: {path}")
+            if restricted:
+                data = _read_shortcut(path, ole, structured=True)
+                matched = (taskbar and not data["target"]) or _executable_allowed(
+                    data["target"], allowed_roots, exact_paths, names)
+            else:
+                matched = _matches(_read_shortcut(path, ole), patterns)
+            if not matched:
+                return
+            if taskbar:
+                try:
+                    unpin_from_taskbar(os.path.dirname(path), os.path.basename(path))
+                except Exception:
+                    logger.warning("Shell unpin failed for %s, continuing with shortcut cleanup", path, exc_info=True)
+            details = _checked_shortcut_path(root, path)
+            attributes = details.st_file_attributes
+            if attributes & stat.FILE_ATTRIBUTE_READONLY:
+                if not kernel.SetFileAttributesW(path, attributes & ~stat.FILE_ATTRIBUTE_READONLY):
+                    raise ctypes.WinError(ctypes.get_last_error())
+            if not kernel.DeleteFileW(path):
+                raise ctypes.WinError(ctypes.get_last_error())
+            logger.info("Removed shortcut: %s", path)
+        except FileNotFoundError:
+            logger.debug("Shortcut was already removed: %s", path)
+        except Exception as error:
+            _failure(failures, f"Unable to process shortcut {path}", error)
+
     try:
         with _com_apartment() as ole:
+            if taskbar_shortcut is not None:
+                try:
+                    roaming = _known_folder("3eb685db-65f9-4cf6-a03a-e3ef65729f3d")
+                    taskbar = os.path.join(roaming, r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar")
+                    remove_link(roaming, os.path.join(taskbar, taskbar_shortcut), ole, taskbar=True)
+                except Exception as error:
+                    _failure(failures, "Unable to locate taskbar shortcuts", error)
             for root in roots:
                 root = os.path.abspath(root)
                 try:
@@ -410,29 +509,8 @@ def remove_shortcuts(roots, patterns=(), *, allowed_executable_roots=None,
                             subdirectories.remove(name)
                             _failure(failures, f"Skipping shortcut directory {os.path.join(directory, name)}", error)
                     for name in filenames:
-                        if not name.casefold().endswith(".lnk"):
-                            continue
-                        path = os.path.join(directory, name)
-                        try:
-                            _checked_shortcut_path(root, path)
-                            if restricted:
-                                data = _read_shortcut(path, ole, structured=True)
-                                matched = _executable_allowed(data["target"], allowed_roots, exact_paths, names)
-                            else:
-                                matched = _matches(_read_shortcut(path, ole), patterns)
-                            if matched:
-                                details = _checked_shortcut_path(root, path)
-                                attributes = details.st_file_attributes
-                                if attributes & stat.FILE_ATTRIBUTE_READONLY:
-                                    if not kernel.SetFileAttributesW(path, attributes & ~stat.FILE_ATTRIBUTE_READONLY):
-                                        raise ctypes.WinError(ctypes.get_last_error())
-                                if not kernel.DeleteFileW(path):
-                                    raise ctypes.WinError(ctypes.get_last_error())
-                                logger.info("Removed shortcut: %s", path)
-                        except FileNotFoundError:
-                            logger.debug("Shortcut was already removed: %s", path)
-                        except Exception as error:
-                            _failure(failures, f"Unable to process shortcut {path}", error)
+                        if name.casefold().endswith(".lnk"):
+                            remove_link(root, os.path.join(directory, name), ole)
     except Exception as error:
         _failure(failures, "Unable to initialize shortcut inspection", error)
     return failures

@@ -7,6 +7,9 @@
     },
     "app": {
         "install_overlay": {
+            "unpin_microsoft_store": "Unpinning Microsoft Store from the taskbar...",
+            "remove_whatsapp": "Removing WhatsApp...",
+            "remove_linkedin": "Removing LinkedIn...",
             "title": "Talon is installing",
             "guidance": "Please don't use your keyboard or mouse. You can watch as Talon works.",
             "removing_edge": "Removing Microsoft Edge...",
@@ -89,6 +92,14 @@
             "text": "Uninstall Outlook & OneDrive",
             "tooltip": "Uninstalls the Outlook app and OneDrive, as many people do not use them. You can always reinstall them yourself if you want."
         },
+        "remove_whatsapp": {
+            "text": "Remove WhatsApp",
+            "tooltip": "Removes the WhatsApp app for the current user and prevents it from being installed automatically for new users."
+        },
+        "remove_linkedin": {
+            "text": "Remove LinkedIn",
+            "tooltip": "Removes the LinkedIn app for the current user and prevents it from being installed automatically for new users."
+        },
         "browser_installation": {
             "text": "Install web browser",
             "text_with_browser": "Install web browser: {browser_name}",
@@ -109,6 +120,10 @@
         "debloat_windows_phase_two": {
             "text": "Debloat Windows phase two (Win11Debloat)",
             "tooltip": "Talon uses a popular and well-established tool, Win11Debloat by Raphire, as part of its debloating process. The whole process is automated, so you don't need to do anything. It is not recommended to remove this step."
+        },
+        "unpin_microsoft_store": {
+            "text": "Unpin Microsoft Store from taskbar",
+            "tooltip": "Unpins Microsoft Store from the current user’s taskbar once. The app stays installed and you can pin it again."
         },
         "registry_tweaks": {
             "text": "Make visual adjustments to desktop",
@@ -141,6 +156,8 @@
         }
     },
     "errors": {
+        "store_unpin_failed": "Could not unpin Microsoft Store from the taskbar.\n{error}",
+        "app_removal_failed": "Failed to remove {app}.\n{error}",
         "dialog_title": "Error",
         "stop_installation": "Stop Installation",
         "continue_anyways": "Continue Anyways",

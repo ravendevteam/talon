@@ -7,6 +7,9 @@
     },
     "app": {
         "install_overlay": {
+            "unpin_microsoft_store": "Microsoft Store wird von der Taskleiste gelöst...",
+            "remove_whatsapp": "WhatsApp wird entfernt...",
+            "remove_linkedin": "LinkedIn wird entfernt...",
             "title": "Talon wird installiert",
             "guidance": "Bitte verwende weder Tastatur noch Maus. Du kannst zusehen, während Talon arbeitet.",
             "remove_edge": "Microsoft Edge wird dauerhaft entfernt...",
@@ -73,6 +76,14 @@
             "text": "Outlook und OneDrive deinstallieren",
             "tooltip": "Deinstalliert die Outlook-App und OneDrive, da viele Nutzer sie nicht verwenden. Du kannst sie jederzeit selbst neu installieren."
         },
+        "remove_whatsapp": {
+            "text": "WhatsApp entfernen",
+            "tooltip": "Entfernt die WhatsApp-App für den aktuellen Benutzer und verhindert die automatische Installation für neue Benutzer."
+        },
+        "remove_linkedin": {
+            "text": "LinkedIn entfernen",
+            "tooltip": "Entfernt die LinkedIn-App für den aktuellen Benutzer und verhindert die automatische Installation für neue Benutzer."
+        },
         "browser_installation": {
             "text": "Webbrowser installieren",
             "text_with_browser": "Webbrowser installieren: {browser_name}",
@@ -85,6 +96,10 @@
         "debloat_windows_phase_two": {
             "text": "Windows-Bloat entfernen - Phase zwei (Win11Debloat)",
             "tooltip": "Talon verwendet das bekannte und etablierte Tool Win11Debloat von Raphire als Teil des Debloat-Prozesses. Der gesamte Vorgang ist automatisiert, daher musst du nichts tun. Es wird nicht empfohlen, diesen Schritt zu entfernen."
+        },
+        "unpin_microsoft_store": {
+            "text": "Microsoft Store von der Taskleiste lösen",
+            "tooltip": "Löst Microsoft Store einmalig von der Taskleiste des aktuellen Benutzers. Die App bleibt installiert und kann wieder angeheftet werden."
         },
         "registry_tweaks": {
             "text": "Visuelle Desktop-Anpassungen vornehmen",
@@ -113,6 +128,8 @@
         }
     },
     "errors": {
+        "store_unpin_failed": "Microsoft Store konnte nicht von der Taskleiste gelöst werden.\n{error}",
+        "app_removal_failed": "{app} konnte nicht entfernt werden.\n{error}",
         "dialog_title": "Fehler",
         "stop_installation": "Installation stoppen",
         "continue_anyways": "Trotzdem fortfahren",

@@ -50,17 +50,20 @@ BROWSER_TOOLTIP_KEYS = {browser["packageId"]: browser["tooltipKey"] for browser 
 STEP_SLUGS = [
     "remove-edge-permanently",
     "uninstall-outlook-onedrive",
+    "remove-whatsapp",
+    "remove-linkedin",
     "browser-installation",
     "program-installation",
     "debloat-windows-phase-one",
     "debloat-windows-phase-two",
+    "unpin-microsoft-store",
     "registry-tweaks",
     "configure-updates",
     "group-policy",
     "apply-background",
 ]
 
-OPTIONAL_STEP_SLUGS = ["program-installation", "group-policy"]
+OPTIONAL_STEP_SLUGS = ["program-installation", "group-policy", "unpin-microsoft-store"]
 STANDARD_PRESET_KEY = "standard"
 
 STEP_PRESENTATION = {

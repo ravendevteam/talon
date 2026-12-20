@@ -7,6 +7,9 @@
 	},
 	"app": {
 		"install_overlay": {
+			"unpin_microsoft_store": "টাস্কবার থেকে Microsoft Store আনপিন করা হচ্ছে...",
+			"remove_whatsapp": "WhatsApp সরানো হচ্ছে...",
+			"remove_linkedin": "LinkedIn সরানো হচ্ছে...",
 			"title": "Talon ইনস্টল হচ্ছে",
 			"guidance": "অনুগ্রহ করে কীবোর্ড বা মাউস ব্যবহার করবেন না। Talon কাজ করার সময় আপনি প্রক্রিয়াটি দেখতে পারবেন।",
 			"remove_edge": "Microsoft Edge স্থায়ীভাবে অপসারণ করা হচ্ছে...",
@@ -73,6 +76,14 @@
 			"text": "Outlook ও OneDrive আনইনস্টল করুন",
 			"tooltip": "Outlook অ্যাপ এবং OneDrive আনইনস্টল করে, কারণ অনেক ব্যবহারকারী এগুলো ব্যবহার করেন না। চাইলে পরে নিজে এগুলো পুনরায় ইনস্টল করতে পারবেন।"
 		},
+		"remove_whatsapp": {
+			"text": "WhatsApp সরান",
+			"tooltip": "বর্তমান ব্যবহারকারীর জন্য WhatsApp অ্যাপটি সরিয়ে দেয় এবং নতুন ব্যবহারকারীদের জন্য এটি স্বয়ংক্রিয়ভাবে ইনস্টল হওয়া বন্ধ করে।"
+		},
+		"remove_linkedin": {
+			"text": "LinkedIn সরান",
+			"tooltip": "বর্তমান ব্যবহারকারীর জন্য LinkedIn অ্যাপটি সরিয়ে দেয় এবং নতুন ব্যবহারকারীদের জন্য এটি স্বয়ংক্রিয়ভাবে ইনস্টল হওয়া বন্ধ করে।"
+		},
 		"browser_installation": {
 			"text": "ওয়েব ব্রাউজার ইনস্টল করুন",
 			"text_with_browser": "ওয়েব ব্রাউজার ইনস্টল করুন: {browser_name}",
@@ -85,6 +96,10 @@
 		"debloat_windows_phase_two": {
 			"text": "Windows পরিষ্কারকরণ ধাপ দুই (Win11Debloat)",
 			"tooltip": "Talon তার সিস্টেম পরিষ্কারকরণ প্রক্রিয়ার অংশ হিসেবে Raphire-এর জনপ্রিয় এবং সুপ্রতিষ্ঠিত টুল Win11Debloat ব্যবহার করে। পুরো প্রক্রিয়াটি স্বয়ংক্রিয়, তাই আপনাকে কিছু করতে হবে না। এই ধাপটি সরিয়ে ফেলার পরামর্শ দেওয়া হয় না।"
+		},
+		"unpin_microsoft_store": {
+			"text": "টাস্কবার থেকে Microsoft Store আনপিন করুন",
+			"tooltip": "বর্তমান ব্যবহারকারীর টাস্কবার থেকে একবার Microsoft Store আনপিন করে। অ্যাপটি ইনস্টল করা থাকবে এবং আপনি আবার পিন করতে পারবেন।"
 		},
 		"registry_tweaks": {
 			"text": "ডেস্কটপের ভিজ্যুয়াল সমন্বয় করুন",
@@ -113,6 +128,8 @@
 		}
 	},
 	"errors": {
+		"store_unpin_failed": "টাস্কবার থেকে Microsoft Store আনপিন করা যায়নি।\n{error}",
+		"app_removal_failed": "{app} সরানো যায়নি।\n{error}",
 		"dialog_title": "ত্রুটি",
 		"stop_installation": "ইনস্টলেশন বন্ধ করুন",
 		"continue_anyways": "তবুও চালিয়ে যান",

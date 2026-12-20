@@ -138,13 +138,48 @@ def _resolve_win11debloat(base_path, arguments):
     return candidates[0]
 
 
-def validate_bundled_scripts(plan):
+def _exclude_default_apps(script_path, arguments, excluded):
+    flags = [arg.casefold() for arg in arguments]
+    if "-removeapps" not in flags and "-removeapps:$true" not in flags:
+        return arguments
+    if "-apps" not in flags:
+        arguments = [*arguments, "-Apps", "Default"]
+        index = len(arguments) - 1
+    else:
+        index = flags.index("-apps") + 1
+        if index == len(flags) or flags[index] != "default":
+            return arguments
+
+    path = os.path.join(os.path.dirname(script_path), "Config", "Apps.json")
+    catalog = load_json_file(path)
+    selected = []
+    for app in catalog["Apps"]:
+        if app.get("SelectedByDefault") is not True:
+            continue
+        ids = app["AppId"]
+        for value in (ids if isinstance(ids, list) else [ids]):
+            name = value.strip()
+            if name and name.casefold() not in excluded:
+                selected.append(name)
+    if not selected:
+        raise ValueError("Win11Debloat has no default apps remaining for removal.")
+    arguments[index] = ",".join(selected)
+    logger.info("Excluded disabled app removals from Win11Debloat's default list: %s", sorted(excluded))
+    return arguments
+
+
+def prepare_bundled_scripts(plan):
     enabled = {item["key"] for item in plan["items"] if item["enabled"]}
     base_path = _base_path()
     if "debloat-windows-phase-one" in enabled:
         _resolve_winutil(base_path, plan["winutil_config"])
     if "debloat-windows-phase-two" in enabled:
-        _resolve_win11debloat(base_path, normalize_win11debloat_args(plan["win11debloat_args"]))
+        arguments = normalize_win11debloat_args(plan["win11debloat_args"])
+        path = _resolve_win11debloat(base_path, arguments)
+        if path and "remove-linkedin" not in enabled:
+            plan["win11debloat_args"] = _exclude_default_apps(
+                path, arguments, {"linkedinforwindows", "7ee7776c.linkedinforwindows"}
+            )
 
 
 def _prepare_context(config_path=None):

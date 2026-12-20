@@ -23,6 +23,8 @@
       "tooltip": "",
       "enabled": true
     },
+    {"key": "remove-whatsapp", "enabled": true},
+    {"key": "remove-linkedin", "enabled": true},
     {
       "key": "browser-installation",
       "text": "",
@@ -41,6 +43,7 @@
       "tooltip": "",
       "enabled": true
     },
+    {"key": "unpin-microsoft-store", "enabled": false},
     {
       "key": "registry-tweaks",
       "text": "",

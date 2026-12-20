@@ -7,6 +7,9 @@
     },
     "app": {
         "install_overlay": {
+            "unpin_microsoft_store": "Odpenjanje aplikacije Microsoft Store iz opravilne vrstice...",
+            "remove_whatsapp": "Odstranjevanje aplikacije WhatsApp...",
+            "remove_linkedin": "Odstranjevanje aplikacije LinkedIn...",
             "title": "Talon se namešča.",
             "guidance": "Prosimo, da ne uporabljate miške ali tipkovnice. Lahko spremljate, kako Talon deluje.",
             "remove_edge": "Trajno odstranjujemo Microsoft Edge ...",
@@ -74,6 +77,14 @@
             "text": "Odstrani Outlook & OneDrive",
             "tooltip": "Odstrani aplikaciji Outlook in OneDrive, saj ju veliko ljudi ne uporablja. Kadarkoli ju lahko sami znova namestite."
         },
+        "remove_whatsapp": {
+            "text": "Odstrani WhatsApp",
+            "tooltip": "Odstrani aplikacijo WhatsApp za trenutnega uporabnika in prepreči samodejno namestitev za nove uporabnike."
+        },
+        "remove_linkedin": {
+            "text": "Odstrani LinkedIn",
+            "tooltip": "Odstrani aplikacijo LinkedIn za trenutnega uporabnika in prepreči samodejno namestitev za nove uporabnike."
+        },
         "browser_installation": {
             "text": "Namesti spletni brskalnik",
             "text_with_browser": "Namesti spletni brskalnik: {browser_name}",
@@ -86,6 +97,10 @@
         "debloat_windows_phase_two": {
             "text": "Druga faza odstranitve nepotrebne programske opreme iz sistema Windows (Win11Debloat)",
             "tooltip": "Talon uporablja priljubljeno in uveljavljeno orodje Win11Debloat avtorja Raphire kot del procesa odstranjevanja nepotrebne programske opreme. Celoten postopek je avtomatiziran, zato vam ni potrebno ničesar storiti. Ne priporočamo, da bi ta korak preskočili."
+        },
+        "unpin_microsoft_store": {
+            "text": "Odpni Microsoft Store iz opravilne vrstice",
+            "tooltip": "Enkrat odpne aplikacijo Microsoft Store iz opravilne vrstice trenutnega uporabnika. Aplikacija ostane nameščena in jo lahko znova pripnete."
         },
         "registry_tweaks": {
             "text": "Naredi vizualne spremembe namizju",
@@ -114,6 +129,8 @@
         }
     },
     "errors": {
+        "store_unpin_failed": "Aplikacije Microsoft Store ni bilo mogoče odpeti iz opravilne vrstice.\n{error}",
+        "app_removal_failed": "Aplikacije {app} ni bilo mogoče odstraniti.\n{error}",
         "dialog_title": "Napaka",
         "stop_installation": "Ustavi Namestitev",
         "continue_anyways": "Vseeno Nadaljuj",

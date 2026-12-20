@@ -7,6 +7,9 @@
     },
     "app": {
         "install_overlay": {
+            "unpin_microsoft_store": "Détachement du Microsoft Store de la barre des tâches...",
+            "remove_whatsapp": "Désinstallation de WhatsApp...",
+            "remove_linkedin": "Désinstallation de LinkedIn...",
             "title": "Installation de Talon",
             "guidance": "Veuillez ne pas utiliser votre clavier ou votre souris. Vous pouvez regarder pendant son travail.",
             "remove_edge": "Suppression permanente de Microsoft Edge...",
@@ -74,6 +77,14 @@
             "text": "Désinstallation Outlook & OneDrive",
             "tooltip": "Désinstalle les applications  Outlook et OneDrive, comme beaucoup de gens ne les utilisent pas. Vous pourrez les réinstaller si vous le souhaitez."
         },
+        "remove_whatsapp": {
+            "text": "Désinstaller WhatsApp",
+            "tooltip": "Désinstalle l’application WhatsApp pour l’utilisateur actuel et empêche son installation automatique pour les nouveaux utilisateurs."
+        },
+        "remove_linkedin": {
+            "text": "Désinstaller LinkedIn",
+            "tooltip": "Désinstalle l’application LinkedIn pour l’utilisateur actuel et empêche son installation automatique pour les nouveaux utilisateurs."
+        },
         "browser_installation": {
             "text": "Installation du navigateur",
             "text_with_browser": "Installation du navigateur: {browser_name}",
@@ -86,6 +97,10 @@
         "debloat_windows_phase_two": {
             "text": "Désencombrement Windows Deuxième phase (Win11Debloat)",
             "tooltip": "Talon utilise un outil populaire et bien établi, Win11Debloat de Raphire, dans le cadre de son processus de désencombrement. L’ensemble du processus est automatisé, vous n’avez donc rien à faire. Il n’est pas recommandé de supprimer cette étape."
+        },
+        "unpin_microsoft_store": {
+            "text": "Détacher le Microsoft Store de la barre des tâches",
+            "tooltip": "Détache le Microsoft Store de la barre des tâches de l’utilisateur actuel une seule fois. L’application reste installée et vous pouvez l’épingler à nouveau."
         },
         "registry_tweaks": {
             "text": "Exécution des ajustements visuels du bureau",
@@ -114,6 +129,8 @@
         }
     },
     "errors": {
+        "store_unpin_failed": "Impossible de détacher le Microsoft Store de la barre des tâches.\n{error}",
+        "app_removal_failed": "Impossible de désinstaller {app}.\n{error}",
         "dialog_title": "Erreur",
         "stop_installation": "Arrêt de l'Installation",
         "continue_anyways": "Continue quand même",

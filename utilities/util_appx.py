@@ -130,24 +130,23 @@ def _record_failure(failures, operation, error):
     failures.append(f"{operation}: {error}")
 
 
-def _outlook_identity(package, runtime, family_name):
+def _package_identity(package, runtime, matches, *, provisioned):
     with package.interface(6, "Package.Id") as identity:
-        name = identity.string(runtime, 6, "PackageId.Name")
-        logger.debug("Inspecting %s Outlook candidate: %s", "provisioned" if family_name else "installed", name)
-        if not name.casefold().startswith(_OUTLOOK_PREFIXES):
+        family = identity.string(runtime, 13, "PackageId.FamilyName")
+        if not matches(family.casefold()):
             return None
-        if not family_name:
-            with package.query(_PACKAGE2_IID) as details:
-                is_resource = details.output(10, ctypes.c_ubyte, "Package.IsResourcePackage").value
-                is_bundle = details.output(11, ctypes.c_ubyte, "Package.IsBundle").value
-                if is_resource or is_bundle:
-                    logger.debug("Skipping Outlook resource or bundle entry: %s", name)
-                    return None
-        return identity.string(runtime, 13 if family_name else 12,
-                               "PackageId.FamilyName" if family_name else "PackageId.FullName")
+        if provisioned:
+            return family
+        with package.query(_PACKAGE2_IID) as details:
+            is_resource = details.output(10, ctypes.c_ubyte, "Package.IsResourcePackage").value
+            is_bundle = details.output(11, ctypes.c_ubyte, "Package.IsBundle").value
+            if is_resource or is_bundle:
+                logger.debug("Skipping resource or bundle entry: %s", family)
+                return None
+        return identity.string(runtime, 12, "PackageId.FullName")
 
 
-def _installed_outlook_packages(manager, runtime, failures):
+def _installed_packages(manager, runtime, failures, matches):
     packages = []
     with manager.interface(12, "PackageManager.FindPackagesForUser", (ctypes.c_void_p,), (None,)) as collection:
         with collection.interface(6, "Packages.First") as iterator:
@@ -156,7 +155,7 @@ def _installed_outlook_packages(manager, runtime, failures):
             while has_current:
                 try:
                     with iterator.interface(6, "Packages.Current") as package:
-                        name = _outlook_identity(package, runtime, False)
+                        name = _package_identity(package, runtime, matches, provisioned=False)
                         if name:
                             packages.append(name)
                 except Exception as error:
@@ -166,7 +165,7 @@ def _installed_outlook_packages(manager, runtime, failures):
     return packages
 
 
-def _provisioned_outlook_packages(manager, runtime, failures):
+def _provisioned_packages(manager, runtime, failures, matches):
     packages = set()
     with manager.query(_PACKAGE_MANAGER9_IID) as provisioning:
         with provisioning.interface(6, "PackageManager.FindProvisionedPackages") as collection:
@@ -174,7 +173,7 @@ def _provisioned_outlook_packages(manager, runtime, failures):
             for index in range(count):
                 try:
                     with collection.interface(6, "ProvisionedPackages.GetAt", (ctypes.c_uint32,), (index,)) as package:
-                        name = _outlook_identity(package, runtime, True)
+                        name = _package_identity(package, runtime, matches, provisioned=True)
                         if name:
                             packages.add(name)
                 except Exception as error:
@@ -218,53 +217,62 @@ def _wait_for_deployment(operation, runtime, label):
                 raise
 
 
-def _remove_installed_outlook(manager, runtime, failures):
-    packages = _installed_outlook_packages(manager, runtime, failures)
+def _remove_installed_packages(manager, runtime, failures, app, matches):
+    packages = _installed_packages(manager, runtime, failures, matches)
     if not packages:
-        logger.info("No Outlook AppX packages are installed for the current user")
+        logger.info("No %s AppX packages are installed for the current user", app)
     for name in packages:
-        label = f"Remove installed Outlook package {name}"
+        label = f"Remove installed {app} package {name}"
         try:
             logger.info("%s", label)
             with runtime.string(name) as package_name:
                 with manager.interface(8, "PackageManager.RemovePackageAsync", (ctypes.c_void_p,),
                                        (package_name,)) as operation:
                     _wait_for_deployment(operation, runtime, label)
-            logger.info("Removed installed Outlook package %s", name)
+            logger.info("Removed installed %s package %s", app, name)
         except Exception as error:
             _record_failure(failures, label, error)
 
 
-def _remove_provisioned_outlook(manager, runtime, failures):
-    packages = _provisioned_outlook_packages(manager, runtime, failures)
+def _remove_provisioned_packages(manager, runtime, failures, app, matches):
+    packages = _provisioned_packages(manager, runtime, failures, matches)
     if not packages:
-        logger.info("No Outlook AppX packages are provisioned for new users")
+        logger.info("No %s AppX packages are provisioned for new users", app)
         return
     with manager.query(_PACKAGE_MANAGER8_IID) as provisioning:
         for name in packages:
-            label = f"Deprovision Outlook package {name}"
+            label = f"Deprovision {app} package {name}"
             try:
                 logger.info("%s", label)
                 with runtime.string(name) as package_name:
                     with provisioning.interface(6, "PackageManager.DeprovisionPackageForAllUsersAsync",
                                                 (ctypes.c_void_p,), (package_name,)) as operation:
                         _wait_for_deployment(operation, runtime, label)
-                logger.info("Deprovisioned Outlook package %s", name)
+                logger.info("Deprovisioned %s package %s", app, name)
             except Exception as error:
                 _record_failure(failures, label, error)
 
 
-def remove_outlook_packages():
+def _remove_packages(app, matches):
     failures = []
     try:
         with _WindowsRuntime() as runtime:
             with runtime.package_manager() as manager:
-                for label, remove in (("Remove current-user Outlook packages", _remove_installed_outlook),
-                                      ("Deprovision Outlook packages", _remove_provisioned_outlook)):
+                for label, remove in ((f"Remove current-user {app} packages", _remove_installed_packages),
+                                      (f"Deprovision {app} packages", _remove_provisioned_packages)):
                     try:
-                        remove(manager, runtime, failures)
+                        remove(manager, runtime, failures, app, matches)
                     except Exception as error:
                         _record_failure(failures, label, error)
     except Exception as error:
-        _record_failure(failures, "Initialize native Outlook package removal", error)
+        _record_failure(failures, f"Initialize native {app} package removal", error)
     return failures
+
+
+def remove_package_family(app, family_name):
+    target = family_name.casefold()
+    return _remove_packages(app, lambda family: family == target)
+
+
+def remove_outlook_packages():
+    return _remove_packages("Outlook", lambda family: family.startswith(_OUTLOOK_PREFIXES))

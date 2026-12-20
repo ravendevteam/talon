@@ -10,17 +10,20 @@ def run_powershell_command(
     command: Union[str, Sequence[str]],
     *,
     cancel_event: Optional[threading.Event] = None,
+    timeout=None,
+    env=None,
 ) -> int:
     if not isinstance(command, str):
         command = "".join(command)
-    return _run_powershell(["-Command", command], cancel_event=cancel_event)
+    return _run_powershell(["-Command", command], cancel_event=cancel_event, timeout=timeout, env=env)
 
 
 def run_powershell_file(path: str, *arguments: str) -> int:
     return _run_powershell(["-File", path, *arguments])
 
 
-def _run_powershell(arguments: Sequence[str], *, cancel_event: Optional[threading.Event] = None) -> int:
+def _run_powershell(arguments: Sequence[str], *, cancel_event: Optional[threading.Event] = None,
+                    timeout=None, env=None) -> int:
     cmd = [
         "powershell.exe",
         "-NoProfile",
@@ -42,6 +45,7 @@ def _run_powershell(arguments: Sequence[str], *, cancel_event: Optional[threadin
             errors="replace",
             bufsize=1,
             creationflags=creationflags,
+            env=env,
         )
     except Exception as e:
         logger.exception(f"Failed to start PowerShell command: {e}")
@@ -50,6 +54,7 @@ def _run_powershell(arguments: Sequence[str], *, cancel_event: Optional[threadin
         proc,
         "PCOMMAND",
         cancel_event=cancel_event,
+        timeout=timeout,
     )
     if cancel_event is not None and cancel_event.is_set():
         raise RuntimeError("PowerShell command was cancelled")
