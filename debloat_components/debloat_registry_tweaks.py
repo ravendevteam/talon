@@ -2,9 +2,13 @@ import json
 import sys
 import winreg
 from utilities.util_logger import logger
-from utilities.util_error_popup import show_error_popup
+from utilities.util_error_popup import record_warning, show_error_popup
 from utilities.util_modify_registry import set_value
+from utilities.util_shell import notify_theme_change
 from configuration_components.localization import t
+
+
+_PERSONALIZE_KEY = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
 
 
 REGISTRY_MODIFICATIONS = [
@@ -14,12 +18,8 @@ REGISTRY_MODIFICATIONS = [
     (winreg.HKEY_CURRENT_USER,
      r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
      "ShowTaskViewButton", winreg.REG_DWORD, 0),
-    (winreg.HKEY_CURRENT_USER,
-     r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
-     "AppsUseLightTheme", winreg.REG_DWORD, 0),
-    (winreg.HKEY_CURRENT_USER,
-     r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
-     "SystemUsesLightTheme", winreg.REG_DWORD, 0),
+    (winreg.HKEY_CURRENT_USER, _PERSONALIZE_KEY, "AppsUseLightTheme", winreg.REG_DWORD, 0),
+    (winreg.HKEY_CURRENT_USER, _PERSONALIZE_KEY, "SystemUsesLightTheme", winreg.REG_DWORD, 0),
     (winreg.HKEY_CURRENT_USER,
      r"Software\Microsoft\Windows\CurrentVersion\GameDVR",
      "AppCaptureEnabled", winreg.REG_DWORD, 0),
@@ -183,10 +183,15 @@ def main(registry_changes=None):
             logger.exception("Failed to report installation error")
         sys.exit(1)
     failures = 0
+    theme_written = False
     for hive, key_path, name, value_type, value in modifications:
         try:
             logger.info(f"Applying registry tweak: {key_path}\\{name} = {value!r} (type={value_type})")
             set_value(hive, key_path, name, value, value_type)
+            if (hive == winreg.HKEY_CURRENT_USER and value_type == winreg.REG_DWORD
+                    and key_path.casefold() == _PERSONALIZE_KEY.casefold()
+                    and name.casefold() in ("appsuselighttheme", "systemuseslighttheme")):
+                theme_written = True
             logger.info(f"Successfully set {name}")
         except Exception as e:
             logger.error(f"Failed to apply registry tweak {name}: {e}")
@@ -195,6 +200,13 @@ def main(registry_changes=None):
                 allow_continue=True
             )
             failures += 1
+
+    if theme_written:
+        try:
+            notify_theme_change()
+        except OSError as error:
+            logger.warning(t("errors.theme_refresh_failed", {"error": error}), exc_info=True)
+            record_warning()
 
     if failures:
         logger.warning("Registry tweaks completed with %s failed changes.", failures)

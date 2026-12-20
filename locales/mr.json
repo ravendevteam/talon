@@ -13,7 +13,8 @@
             "title": "Talon इन्स्टॉल होत आहे",
             "guidance": "कृपया keyboard किंवा mouse वापरू नका. Talon काम करत असताना तुम्ही प्रक्रिया पाहू शकता.",
             "remove_edge": "Microsoft Edge कायमचे काढून टाकत आहे...",
-            "uninstall_outlook_onedrive": "Outlook आणि OneDrive अनइन्स्टॉल करत आहे...",
+            "uninstall_outlook": "Outlook अनइन्स्टॉल करत आहे...",
+            "uninstall_onedrive": "OneDrive अनइन्स्टॉल करत आहे...",
             "browser_installation": "तुम्ही निवडलेला ब्राउझर इन्स्टॉल करत आहे...",
             "debloat_windows_phase_one": "Windows debloat प्रक्रिया फेज १ सुरू आहे (WinUtil)...",
             "debloat_windows_phase_two": "Windows debloat प्रक्रिया फेज २ सुरू आहे(Win11Debloat)...",
@@ -73,9 +74,13 @@
             "text": "Microsoft Edge कायमचे काढून टाका",
             "tooltip": "Microsoft Edge अनइन्स्टॉल करून तो पुन्हा आपोआप येणार नाही याची खात्री केली जाते. गरज पडल्यास तुम्ही तो नंतर पुन्हा इन्स्टॉल करू शकता. त्यावर अवलंबून असलेले apps (msedgewebview2) आधीप्रमाणे काम करत राहतील."
         },
-        "uninstall_outlook_onedrive": {
-            "text": "Outlook आणि OneDrive अनइन्स्टॉल करा",
-            "tooltip": "Outlook app आणि OneDrive अनइन्स्टॉल केले जातील. अनेक लोक हे वापरत नाहीत. नंतर गरज पडल्यास पुन्हा इन्स्टॉल करू शकता."
+        "uninstall_outlook": {
+            "text": "Outlook अनइन्स्टॉल करा",
+            "tooltip": "Outlook ॲप अनइन्स्टॉल करते आणि त्याचे शॉर्टकट काढून टाकते."
+        },
+        "uninstall_onedrive": {
+            "text": "OneDrive अनइन्स्टॉल करा",
+            "tooltip": "OneDrive अनइन्स्टॉल करते आणि फाइल एक्सप्लोररमधील त्याचे एकत्रीकरण काढून टाकते."
         },
         "remove_whatsapp": {
             "text": "WhatsApp काढा",
@@ -129,6 +134,9 @@
         }
     },
     "errors": {
+        "outlook_removal_failed": "Outlook पूर्णपणे काढता आले नाही.\n{error}",
+        "onedrive_removal_failed": "OneDrive पूर्णपणे काढता आले नाही.\n{error}",
+        "theme_refresh_failed": "Windows ने थीमची सेटिंग्ज सेव्ह केली आहेत. टास्कबार रिफ्रेश करण्यासाठी एक्सप्लोरर पुन्हा सुरू करा.\n{error}",
         "store_unpin_failed": "टास्कबारवरून Microsoft Store अनपिन करता आले नाही.\n{error}",
         "app_removal_failed": "{app} काढता आले नाही.\n{error}",
         "dialog_title": "Error",

@@ -13,7 +13,8 @@
             "title": "Talon está instalando",
             "guidance": "Por favor, não use o teclado nem o mouse. Você pode observar enquanto o Talon trabalha.",
             "remove_edge": "Removendo o Microsoft Edge permanentemente...",
-            "uninstall_outlook_onedrive": "Desinstalando Outlook e OneDrive...",
+            "uninstall_outlook": "Desinstalando Outlook...",
+            "uninstall_onedrive": "Desinstalando OneDrive...",
             "browser_installation": "Instalando o navegador escolhido...",
             "debloat_windows_phase_one": "Removendo bloat do Windows fase um (WinUtil)...",
             "debloat_windows_phase_two": "Removendo bloat do Windows fase dois (Win11Debloat)...",
@@ -73,9 +74,13 @@
             "text": "Remover o Microsoft Edge permanentemente",
             "tooltip": "Desinstala o Microsoft Edge e garante que ele não volte. Você pode reinstalá-lo manualmente se quiser. Aplicativos que dependem dele (msedgewebview2) continuarão funcionando."
         },
-        "uninstall_outlook_onedrive": {
-            "text": "Desinstalar Outlook e OneDrive",
-            "tooltip": "Desinstala o aplicativo Outlook e o OneDrive, já que muitas pessoas não os utilizam. Você pode reinstalá-los manualmente se quiser."
+        "uninstall_outlook": {
+            "text": "Desinstalar Outlook",
+            "tooltip": "Desinstala o aplicativo Outlook e remove seus atalhos."
+        },
+        "uninstall_onedrive": {
+            "text": "Desinstalar OneDrive",
+            "tooltip": "Desinstala o OneDrive e remove sua integração com o Explorador de Arquivos."
         },
         "remove_whatsapp": {
             "text": "Remover WhatsApp",
@@ -129,6 +134,9 @@
         }
     },
     "errors": {
+        "outlook_removal_failed": "Não foi possível remover o Outlook completamente.\n{error}",
+        "onedrive_removal_failed": "Não foi possível remover o OneDrive completamente.\n{error}",
+        "theme_refresh_failed": "O Windows salvou as configurações do tema. Reinicie o Explorador de Arquivos para atualizar a barra de tarefas.\n{error}",
         "store_unpin_failed": "Não foi possível desafixar a Microsoft Store da barra de tarefas.\n{error}",
         "app_removal_failed": "Não foi possível remover {app}.\n{error}",
         "dialog_title": "Erro",

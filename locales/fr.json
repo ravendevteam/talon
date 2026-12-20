@@ -13,7 +13,8 @@
             "title": "Installation de Talon",
             "guidance": "Veuillez ne pas utiliser votre clavier ou votre souris. Vous pouvez regarder pendant son travail.",
             "remove_edge": "Suppression permanente de Microsoft Edge...",
-            "uninstall_outlook_onedrive": "Désinstallation Outlook et Onedrive...",
+            "uninstall_outlook": "Désinstallation d’Outlook...",
+            "uninstall_onedrive": "Désinstallation de OneDrive...",
             "browser_installation": "Installation de votre navigateur préféré...",
             "debloat_windows_phase_one": "Désencombrement de Windows, phase une (WinUtil)...",
             "debloat_windows_phase_two": "Désencombrement de Windows, phase deux (Win11Debloat)...",
@@ -73,9 +74,13 @@
             "text": "Suppression définitive de Microsoft Edge",
             "tooltip": "Désinstalle de Microsoft Edge, et s’assure qu’il ne revient pas. Vous pourrez le réinstaller si vous le souhaitez. Les applications qui en dépendent (msed>view2) fonctionneront toujours."
         },
-        "uninstall_outlook_onedrive": {
-            "text": "Désinstallation Outlook & OneDrive",
-            "tooltip": "Désinstalle les applications  Outlook et OneDrive, comme beaucoup de gens ne les utilisent pas. Vous pourrez les réinstaller si vous le souhaitez."
+        "uninstall_outlook": {
+            "text": "Désinstaller Outlook",
+            "tooltip": "Désinstalle l’application Outlook et supprime ses raccourcis."
+        },
+        "uninstall_onedrive": {
+            "text": "Désinstaller OneDrive",
+            "tooltip": "Désinstalle OneDrive et supprime son intégration à l’Explorateur de fichiers."
         },
         "remove_whatsapp": {
             "text": "Désinstaller WhatsApp",
@@ -129,6 +134,9 @@
         }
     },
     "errors": {
+        "outlook_removal_failed": "La suppression d’Outlook est incomplète.\n{error}",
+        "onedrive_removal_failed": "La suppression de OneDrive est incomplète.\n{error}",
+        "theme_refresh_failed": "Windows a enregistré les paramètres du thème. Redémarrez l’Explorateur pour actualiser la barre des tâches.\n{error}",
         "store_unpin_failed": "Impossible de détacher le Microsoft Store de la barre des tâches.\n{error}",
         "app_removal_failed": "Impossible de désinstaller {app}.\n{error}",
         "dialog_title": "Erreur",

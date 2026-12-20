@@ -13,7 +13,8 @@
 			"title": "Talon ইনস্টল হচ্ছে",
 			"guidance": "অনুগ্রহ করে কীবোর্ড বা মাউস ব্যবহার করবেন না। Talon কাজ করার সময় আপনি প্রক্রিয়াটি দেখতে পারবেন।",
 			"remove_edge": "Microsoft Edge স্থায়ীভাবে অপসারণ করা হচ্ছে...",
-			"uninstall_outlook_onedrive": "Outlook এবং OneDrive আনইনস্টল করা হচ্ছে...",
+			"uninstall_outlook": "Outlook আনইনস্টল করা হচ্ছে...",
+			"uninstall_onedrive": "OneDrive আনইনস্টল করা হচ্ছে...",
 			"browser_installation": "আপনার নির্বাচিত ব্রাউজার ইনস্টল করা হচ্ছে...",
 			"debloat_windows_phase_one": "Windows পরিষ্কারকরণের ধাপ এক চলছে (WinUtil)...",
 			"debloat_windows_phase_two": "Windows পরিষ্কারকরণের ধাপ দুই চলছে (Win11Debloat)...",
@@ -72,9 +73,13 @@
 			"text": "Microsoft Edge স্থায়ীভাবে অপসারণ করুন",
 			"tooltip": "Microsoft Edge আনইনস্টল করে এবং এটি যেন আবার ফিরে না আসে তা নিশ্চিত করে। চাইলে পরে নিজে এটি পুনরায় ইনস্টল করতে পারবেন। যেসব অ্যাপ এটি ব্যবহার করে (msedgewebview2), সেগুলো কাজ করতে থাকবে।"
 		},
-		"uninstall_outlook_onedrive": {
-			"text": "Outlook ও OneDrive আনইনস্টল করুন",
-			"tooltip": "Outlook অ্যাপ এবং OneDrive আনইনস্টল করে, কারণ অনেক ব্যবহারকারী এগুলো ব্যবহার করেন না। চাইলে পরে নিজে এগুলো পুনরায় ইনস্টল করতে পারবেন।"
+		"uninstall_outlook": {
+			"text": "Outlook আনইনস্টল করুন",
+			"tooltip": "Outlook অ্যাপ ও এর শর্টকাটগুলো সরিয়ে দেয়।"
+		},
+		"uninstall_onedrive": {
+			"text": "OneDrive আনইনস্টল করুন",
+			"tooltip": "OneDrive আনইনস্টল করে এবং ফাইল এক্সপ্লোরার থেকে এর সংযোগ সরিয়ে দেয়।"
 		},
 		"remove_whatsapp": {
 			"text": "WhatsApp সরান",
@@ -128,6 +133,9 @@
 		}
 	},
 	"errors": {
+		"outlook_removal_failed": "Outlook সম্পূর্ণভাবে সরানো যায়নি।\n{error}",
+		"onedrive_removal_failed": "OneDrive সম্পূর্ণভাবে সরানো যায়নি।\n{error}",
+		"theme_refresh_failed": "Windows থিমের সেটিংস সংরক্ষণ করেছে। টাস্কবার রিফ্রেশ করতে এক্সপ্লোরার আবার চালু করুন।\n{error}",
 		"store_unpin_failed": "টাস্কবার থেকে Microsoft Store আনপিন করা যায়নি।\n{error}",
 		"app_removal_failed": "{app} সরানো যায়নি।\n{error}",
 		"dialog_title": "ত্রুটি",

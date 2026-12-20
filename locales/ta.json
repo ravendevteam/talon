@@ -13,7 +13,8 @@
             "title": "Talon is நிறுவப்படுகிறது",
             "guidance": "தயவுசெய்து உங்கள் விசைப்பலகை அல்லது மவுசைப் பயன்படுத்த வேண்டாம். Talon வேலை செய்வதை நீங்கள் பார்க்கலாம்.",
             "remove_edge": "Microsoft Edge நிரந்தரமாக அகற்றப்படுகின்றது...",
-            "uninstall_outlook_onedrive": "Outlook மற்றும் OneDrive-ஐ நிறுவல் நீக்கம் செய்யப்படுகிறது...",
+            "uninstall_outlook": "Outlook-ஐ நிறுவல் நீக்குகிறது...",
+            "uninstall_onedrive": "OneDrive-ஐ நிறுவல் நீக்குகிறது...",
             "browser_installation": "நீங்கள் தேர்ந்தெடுத்த உலாவி நிறுவப்படுகிறது...",
             "debloat_windows_phase_one": "Windows-ஐ தேவையற்ற மென்பொருட்களிலிருந்து விடுவித்தல் முதல் கட்டம் (WinUtil)...",
             "debloat_windows_phase_two": "Windows-ஐ தேவையற்ற மென்பொருட்களிலிருந்து விடுவித்தல் இரண்டாம் கட்டம் (Win11Debloat)...",
@@ -73,9 +74,13 @@
             "text": "Microsoft Edge -ஐ நிரந்தரமாக அகற்றவும்",
             "tooltip": "Microsoft Edge -ஐ நிறுவல் நீக்கி, அது திரும்பி வராது என்பதை உறுதி செய்கிறது. நீங்கள் விரும்பினால் அதை மீண்டும் நிறுவலாம். அதை நம்பியிருக்கும் பயன்பாடுகள் (msedgewebview2) இன்னும் வேலை செய்து கொண்டிருக்கும்."
         },
-        "uninstall_outlook_onedrive": {
-            "text": "Outlook & OneDrive ஐ நிறுவல் நீக்கவும்.",
-            "tooltip": "Outlook மற்றும் OneDrive ஐ நிறுவல் நீக்குகிறது, ஏனெனில் பலர் அவற்றைப் பயன்படுத்துவதில்லை. நீங்கள் விரும்பினால் அவற்றை மீண்டும் நிறுவலாம்."
+        "uninstall_outlook": {
+            "text": "Outlook-ஐ நிறுவல் நீக்கவும்",
+            "tooltip": "Outlook செயலியை நிறுவல் நீக்கி அதன் குறுக்குவழிகளை அகற்றுகிறது."
+        },
+        "uninstall_onedrive": {
+            "text": "OneDrive-ஐ நிறுவல் நீக்கவும்",
+            "tooltip": "OneDrive-ஐ நிறுவல் நீக்கி கோப்பு எக்ஸ்ப்ளோரருடன் அதன் ஒருங்கிணைப்பை அகற்றுகிறது."
         },
         "remove_whatsapp": {
             "text": "WhatsApp ஐ அகற்று",
@@ -129,6 +134,9 @@
         }
     },
     "errors": {
+        "outlook_removal_failed": "Outlook-ஐ முழுமையாக அகற்ற முடியவில்லை.\n{error}",
+        "onedrive_removal_failed": "OneDrive-ஐ முழுமையாக அகற்ற முடியவில்லை.\n{error}",
+        "theme_refresh_failed": "Windows தீம் அமைப்புகளைச் சேமித்துள்ளது. பணிப்பட்டியைப் புதுப்பிக்க எக்ஸ்ப்ளோரரை மீண்டும் தொடங்கவும்.\n{error}",
         "store_unpin_failed": "பணிப்பட்டியிலிருந்து Microsoft Store ஐ விடுவிக்க முடியவில்லை.\n{error}",
         "app_removal_failed": "{app} ஐ அகற்ற முடியவில்லை.\n{error}",
         "dialog_title": "பிழை",

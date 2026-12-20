@@ -13,7 +13,8 @@
             "title": "Talon se namešča.",
             "guidance": "Prosimo, da ne uporabljate miške ali tipkovnice. Lahko spremljate, kako Talon deluje.",
             "remove_edge": "Trajno odstranjujemo Microsoft Edge ...",
-            "uninstall_outlook_onedrive": "Odstranjujemo Outlook in OneDrive ...",
+            "uninstall_outlook": "Odstranjevanje programa Outlook ...",
+            "uninstall_onedrive": "Odstranjevanje programa OneDrive ...",
             "browser_installation": "Nameščamo vaš izbran brskalnik ...",
             "debloat_windows_phase_one": "Prva faza odstranitve nepotrebne programske opreme iz sistema Windows (WinUtil) ...",
             "debloat_windows_phase_two": "Druga faza odstranitve nepotrebne programske opreme iz sistema Windows (Win11Debloat) ...",
@@ -73,9 +74,13 @@
             "text": "Trajno odstrani Microsoft Edge",
             "tooltip": "Odstrani Microsoft Edge in zagotovi, da se ne vrne. Kadarkoli ga lahko sami znova namestite. Aplikacije, ki so odvisne od njega (msedgewebview2), bodo še vedno delovale."
         },
-        "uninstall_outlook_onedrive": {
-            "text": "Odstrani Outlook & OneDrive",
-            "tooltip": "Odstrani aplikaciji Outlook in OneDrive, saj ju veliko ljudi ne uporablja. Kadarkoli ju lahko sami znova namestite."
+        "uninstall_outlook": {
+            "text": "Odstrani Outlook",
+            "tooltip": "Odstrani aplikacijo Outlook in njene bližnjice."
+        },
+        "uninstall_onedrive": {
+            "text": "Odstrani OneDrive",
+            "tooltip": "Odstrani OneDrive in njegovo povezavo z Raziskovalcem."
         },
         "remove_whatsapp": {
             "text": "Odstrani WhatsApp",
@@ -129,6 +134,9 @@
         }
     },
     "errors": {
+        "outlook_removal_failed": "Programa Outlook ni bilo mogoče v celoti odstraniti.\n{error}",
+        "onedrive_removal_failed": "Programa OneDrive ni bilo mogoče v celoti odstraniti.\n{error}",
+        "theme_refresh_failed": "Windows je shranil nastavitve teme. Za osvežitev opravilne vrstice znova zaženite Raziskovalca.\n{error}",
         "store_unpin_failed": "Aplikacije Microsoft Store ni bilo mogoče odpeti iz opravilne vrstice.\n{error}",
         "app_removal_failed": "Aplikacije {app} ni bilo mogoče odstraniti.\n{error}",
         "dialog_title": "Napaka",

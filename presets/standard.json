@@ -10,7 +10,8 @@
   "group_policy_changes": [],
   "items": [
     {"key": "remove-edge-permanently", "enabled": true},
-    {"key": "uninstall-outlook-onedrive", "enabled": true},
+    {"key": "uninstall-outlook", "enabled": true},
+    {"key": "uninstall-onedrive", "enabled": true},
     {"key": "remove-whatsapp", "enabled": true},
     {"key": "remove-linkedin", "enabled": true},
     {"key": "browser-installation", "enabled": true},

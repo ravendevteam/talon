@@ -170,10 +170,17 @@ def _exclude_default_apps(script_path, arguments, excluded):
 
 
 def prepare_bundled_scripts(plan):
-    enabled = {item["key"] for item in plan["items"] if item["enabled"]}
+    enabled = {item["key"]: item for item in plan["items"] if item["enabled"]}
     base_path = _base_path()
     if "debloat-windows-phase-one" in enabled:
-        _resolve_winutil(base_path, plan["winutil_config"])
+        _, tweaks = _resolve_winutil(base_path, plan["winutil_config"])
+        if "uninstall-onedrive" not in enabled and "WPFTweaksRemoveOneDrive" in tweaks:
+            logger.info("Excluding OneDrive removal from WinUtil because the OneDrive step is disabled.")
+            tweaks.remove("WPFTweaksRemoveOneDrive")
+            plan["winutil_config"] = {"WPFTweaks": tweaks}
+            if not tweaks:
+                enabled["debloat-windows-phase-one"]["enabled"] = False
+                logger.info("Skipping WinUtil because no selections remain.")
     if "debloat-windows-phase-two" in enabled:
         arguments = normalize_win11debloat_args(plan["win11debloat_args"])
         path = _resolve_win11debloat(base_path, arguments)

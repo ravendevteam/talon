@@ -17,12 +17,8 @@
       "tooltip": "",
       "enabled": false
     },
-    {
-      "key": "uninstall-outlook-onedrive",
-      "text": "",
-      "tooltip": "",
-      "enabled": true
-    },
+    {"key": "uninstall-outlook", "enabled": true},
+    {"key": "uninstall-onedrive", "enabled": true},
     {"key": "remove-whatsapp", "enabled": true},
     {"key": "remove-linkedin", "enabled": true},
     {

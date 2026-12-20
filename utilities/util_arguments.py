@@ -1,12 +1,37 @@
 import shlex
 
 
+LEGACY_UNINSTALL_STEP = "uninstall-outlook-onedrive"
+UNINSTALL_STEPS = ("uninstall-outlook", "uninstall-onedrive")
+
+
 def is_deprecated_option(key) -> bool:
     return isinstance(key, str) and key.strip().casefold() == "developer-mode"
 
 
 def filter_deprecated_plan_items(items: list) -> list:
-    return [item for item in items if not isinstance(item, dict) or not is_deprecated_option(item.get("key"))]
+    result = []
+    legacy = None
+    explicit = set()
+    for item in items:
+        key = item.get("key") if isinstance(item, dict) else None
+        if is_deprecated_option(key):
+            continue
+        if isinstance(key, str):
+            key = key.strip()
+            if key == LEGACY_UNINSTALL_STEP:
+                if legacy is not None:
+                    raise ValueError(f"Duplicate step '{key}'.")
+                if type(item.get("enabled", False)) is not bool:
+                    raise ValueError(f"Step '{key}' requires a boolean enabled value.")
+                legacy = len(result), item.get("enabled", False)
+                continue
+            explicit.add(key)
+        result.append(item)
+    if legacy is not None:
+        index, enabled = legacy
+        result[index:index] = [{"key": key, "enabled": enabled} for key in UNINSTALL_STEPS if key not in explicit]
+    return result
 
 
 def split_arguments(text: str) -> list[str]:

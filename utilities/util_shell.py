@@ -570,6 +570,21 @@ def refresh_shell():
     return failures
 
 
+def notify_theme_change():
+    send = ctypes.WinDLL("user32", use_last_error=True).SendMessageTimeoutW
+    send.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPCWSTR,
+                     wintypes.UINT, wintypes.UINT, ctypes.POINTER(ctypes.c_size_t)]
+    send.restype = ctypes.c_ssize_t
+    hwnd_broadcast, wm_settingchange, smto_abortifhung = 0xFFFF, 0x001A, 0x0002
+    ctypes.set_last_error(0)
+    if not send(hwnd_broadcast, wm_settingchange, 0, "ImmersiveColorSet", smto_abortifhung, 200, None):
+        error = ctypes.get_last_error()
+        if error:
+            raise ctypes.WinError(error)
+        raise OSError("Windows did not confirm the theme change notification.")
+    logger.info("Notified Explorer and applications of the updated Windows theme.")
+
+
 def _windows_directory(kernel):
     directory = ctypes.create_unicode_buffer(32768)
     length = kernel.GetSystemWindowsDirectoryW(directory, len(directory))

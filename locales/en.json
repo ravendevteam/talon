@@ -13,7 +13,8 @@
             "title": "Talon is installing",
             "guidance": "Please don't use your keyboard or mouse. You can watch as Talon works.",
             "removing_edge": "Removing Microsoft Edge...",
-            "uninstall_outlook_onedrive": "Uninstalling Outlook and OneDrive...",
+            "uninstall_outlook": "Uninstalling Outlook...",
+            "uninstall_onedrive": "Uninstalling OneDrive...",
             "browser_installation": "Installing your chosen browser...",
             "program_installation": "Installing your selected programs through Chocolatey...",
             "group_policy": "Applying your Local Group Policy changes...",
@@ -88,9 +89,13 @@
             "text": "Remove Microsoft Edge",
             "tooltip": "Removes the stable Microsoft Edge browser while preserving browser profiles, WebView2, and other Edge channels. Applies an Edge-specific installation policy on domain-joined systems. Windows or another installer may restore Edge later."
         },
-        "uninstall_outlook_onedrive": {
-            "text": "Uninstall Outlook & OneDrive",
-            "tooltip": "Uninstalls the Outlook app and OneDrive, as many people do not use them. You can always reinstall them yourself if you want."
+        "uninstall_outlook": {
+            "text": "Uninstall Outlook",
+            "tooltip": "Uninstalls the Outlook app and removes its shortcuts."
+        },
+        "uninstall_onedrive": {
+            "text": "Uninstall OneDrive",
+            "tooltip": "Uninstalls OneDrive and removes its integration with File Explorer."
         },
         "remove_whatsapp": {
             "text": "Remove WhatsApp",
@@ -219,7 +224,9 @@
         "font_family_missing": "No font families found in font file:\n{font_path}",
         "windows_edition_failed": "Failed to determine Windows edition:\n{error}",
         "update_policy_failed": "Failed to configure Windows Update policy:\n{error}",
-        "outlook_onedrive_failed": "Failed to completely remove Outlook and OneDrive:\n{error}",
+        "outlook_removal_failed": "Could not completely remove Outlook.\n{error}",
+        "onedrive_removal_failed": "Could not completely remove OneDrive.\n{error}",
+        "theme_refresh_failed": "Windows saved the theme settings. Restart Explorer to refresh the taskbar.\n{error}",
         "edge_removal_failed": "Failed to completely remove Microsoft Edge:\n{error}",
         "native_output_failed": "The native Windows output check failed:\n{error}",
         "powershell_named_script_failed": "Failed to execute PowerShell script:\n{script_name}\n\n{error}",

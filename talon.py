@@ -7,7 +7,7 @@ import time
 import winreg
 from types import SimpleNamespace
 from utilities.util_logger import logger
-from utilities.util_arguments import is_deprecated_option
+from utilities.util_arguments import LEGACY_UNINSTALL_STEP, UNINSTALL_STEPS, is_deprecated_option
 from configuration_components import install_plan, step_catalog
 from configuration_components.config_validation import normalize_win11debloat_args, validate_config_payload
 from configuration_components.localization import t
@@ -24,7 +24,8 @@ from PyQt5.QtCore import QObject, QEvent, QTimer, Qt, pyqtSignal
 from utilities.util_admin_check import ensure_admin
 import preinstall_components.pre_checks as pre_checks
 import debloat_components.debloat_remove_edge as debloat_remove_edge
-import debloat_components.debloat_uninstall_outlook_onedrive as debloat_uninstall_outlook_onedrive
+import debloat_components.debloat_uninstall_outlook as debloat_uninstall_outlook
+import debloat_components.debloat_uninstall_onedrive as debloat_uninstall_onedrive
 import debloat_components.debloat_remove_apps as debloat_remove_apps
 import debloat_components.debloat_browser_installation as debloat_browser_installation
 import debloat_components.debloat_program_installation as debloat_program_installation
@@ -51,9 +52,14 @@ DEBLOAT_STEPS = [
 		debloat_remove_edge.main,
 	),
 	(
-		"uninstall-outlook-onedrive",
-		"app.install_overlay.uninstall_outlook_onedrive",
-		debloat_uninstall_outlook_onedrive.main,
+		"uninstall-outlook",
+		"app.install_overlay.uninstall_outlook",
+		debloat_uninstall_outlook.main,
+	),
+	(
+		"uninstall-onedrive",
+		"app.install_overlay.uninstall_onedrive",
+		debloat_uninstall_onedrive.main,
 	),
 	(
 		"remove-whatsapp",
@@ -221,7 +227,7 @@ def parse_args(argv=None):
 		if is_deprecated_option(key):
 			continue
 
-		if key not in alias_lookup and key not in step_lookup:
+		if key not in alias_lookup and key not in step_lookup and key != LEGACY_UNINSTALL_STEP:
 			raise SystemExit(
 				f"Unknown argument key '{key}'. Run help=true for usage. Supported keys: help, headless, dry-run, config, "
 				+ ", ".join(step_lookup.keys())
@@ -241,7 +247,13 @@ def parse_args(argv=None):
 			setattr(args, alias_lookup[key], value if key == "config" else normalized)
 		else:
 			args.step_overrides[key] = normalized
-			setattr(args, step_lookup[key], not normalized)
+
+	if LEGACY_UNINSTALL_STEP in args.step_overrides:
+		enabled = args.step_overrides.pop(LEGACY_UNINSTALL_STEP)
+		for key in UNINSTALL_STEPS:
+			args.step_overrides.setdefault(key, enabled)
+	for key, enabled in args.step_overrides.items():
+		setattr(args, step_lookup[key], not enabled)
 
 	return args
 
@@ -296,6 +308,8 @@ def _validate_execution_step_metadata(plan: dict, execution_steps, args, externa
 	if external_config is not None:
 		plan.update(external_config_fields(external_config))
 	install_plan.validate_enabled_step_data(plan)
+	if not any(item["enabled"] for item in plan["items"]):
+		raise ValueError(t("errors.empty_execution_plan"))
 	if install_plan.is_item_enabled(plan, "configure-updates"):
 		try:
 			resolve_update_settings()
@@ -497,8 +511,10 @@ def _run(args):
 			return
 	try:
 		_validate_execution_step_metadata(plan, execution_steps, args, external_config)
-		if not any(item["enabled"] for item in plan["items"]):
-			raise ValueError(t("errors.empty_execution_plan"))
+		enabled_steps = {item["key"] for item in plan["items"] if item["enabled"]}
+		if not enabled_steps:
+			logger.info("No actions remain after applying the disabled removal steps.")
+			return
 	except Exception as error:
 		show_error_popup(t("errors.start_plan_failed", {"error": error}), allow_continue=False)
 		return
@@ -542,11 +558,8 @@ def _run(args):
 			if bus is not None:
 				bus.start.emit()
 				bus.raiseit.emit()
-			for slug, enabled, message, func in execution_steps:
-				if not enabled:
-					logger.info(f"Skipping {slug} step (disabled in install_plan)")
-					continue
-				if getattr(args, f"skip_{slug.replace('-', '_')}_step", False):
+			for slug, _, message, func in execution_steps:
+				if slug not in enabled_steps:
 					logger.info(f"Skipping {slug} step")
 					continue
 				_update_status(bus, status_label, t(message))

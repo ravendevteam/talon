@@ -13,7 +13,8 @@
             "title": "Talon wird installiert",
             "guidance": "Bitte verwende weder Tastatur noch Maus. Du kannst zusehen, während Talon arbeitet.",
             "remove_edge": "Microsoft Edge wird dauerhaft entfernt...",
-            "uninstall_outlook_onedrive": "Outlook und OneDrive werden deinstalliert...",
+            "uninstall_outlook": "Outlook wird deinstalliert...",
+            "uninstall_onedrive": "OneDrive wird deinstalliert...",
             "browser_installation": "Der ausgewählte Browser wird installiert...",
             "debloat_windows_phase_one": "Windows-Bloat wird entfernt - Phase eins (WinUtil)...",
             "debloat_windows_phase_two": "Windows-Bloat wird entfernt - Phase zwei (Win11Debloat)...",
@@ -72,9 +73,13 @@
             "text": "Microsoft Edge dauerhaft entfernen",
             "tooltip": "Deinstalliert Microsoft Edge und stellt sicher, dass es nicht zurückkehrt. Du kannst es jederzeit selbst neu installieren. Anwendungen, die davon abhängen (msedgewebview2), funktionieren weiterhin."
         },
-        "uninstall_outlook_onedrive": {
-            "text": "Outlook und OneDrive deinstallieren",
-            "tooltip": "Deinstalliert die Outlook-App und OneDrive, da viele Nutzer sie nicht verwenden. Du kannst sie jederzeit selbst neu installieren."
+        "uninstall_outlook": {
+            "text": "Outlook deinstallieren",
+            "tooltip": "Deinstalliert die Outlook-App und entfernt ihre Verknüpfungen."
+        },
+        "uninstall_onedrive": {
+            "text": "OneDrive deinstallieren",
+            "tooltip": "Deinstalliert OneDrive und entfernt die Integration im Datei-Explorer."
         },
         "remove_whatsapp": {
             "text": "WhatsApp entfernen",
@@ -128,6 +133,9 @@
         }
     },
     "errors": {
+        "outlook_removal_failed": "Outlook konnte nicht vollständig entfernt werden.\n{error}",
+        "onedrive_removal_failed": "OneDrive konnte nicht vollständig entfernt werden.\n{error}",
+        "theme_refresh_failed": "Windows hat die Designeinstellungen gespeichert. Starten Sie den Explorer neu, um die Taskleiste zu aktualisieren.\n{error}",
         "store_unpin_failed": "Microsoft Store konnte nicht von der Taskleiste gelöst werden.\n{error}",
         "app_removal_failed": "{app} konnte nicht entfernt werden.\n{error}",
         "dialog_title": "Fehler",

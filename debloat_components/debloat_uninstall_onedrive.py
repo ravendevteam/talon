@@ -7,14 +7,11 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from configuration_components.localization import t
-from utilities.util_admin_check import ensure_admin
-from utilities.util_appx import remove_outlook_packages
-from utilities.util_error_popup import show_error_popup
 from utilities.util_file_cleanup import checked_cleanup_path, remove_path
 from utilities.util_logger import logger
 from utilities.util_process import run_logged_process
-from utilities.util_shell import remove_shortcuts, shortcut_roots, start_explorer, stop_explorer, stop_processes
+from utilities.util_shell import remove_shortcuts, start_explorer, stop_explorer, stop_processes
+from utilities.util_uninstall import run_uninstall
 
 
 _EXPLORER_KEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer"
@@ -121,73 +118,44 @@ def _remove_cache_files(local_appdata):
     return failures
 
 
-def _remove_outlook_onedrive():
+def _remove_onedrive(roots, perform):
     system_root = _environment_path("SystemRoot")
     local_appdata = _environment_path("LOCALAPPDATA")
     program_data = _environment_path("ProgramData")
     system_drive = os.path.splitdrive(system_root)[0] + os.sep
     onedrive_roots = _onedrive_application_roots()
-    roots, failures = shortcut_roots()
-
-    def perform(label, action, *args, **kwargs):
-        logger.info("%s", label)
-        try:
-            result = action(*args, **kwargs)
-            if isinstance(result, list):
-                failures.extend(result)
-                return not result
-            return True
-        except Exception as error:
-            logger.exception("%s failed", label)
-            failures.append(f"{label}: {error}")
-            return False
-
-    perform("Stopping Outlook processes", stop_processes, ["*outlook*"])
-    perform("Removing Outlook app packages and provisioning", remove_outlook_packages)
-    perform("Removing Outlook shortcuts", remove_shortcuts, roots,
-            ["*OUTLOOK.EXE*", "*Microsoft.Office.Outlook*", "*Microsoft.OutlookForWindows*", "*Outlook*"])
     onedrive_stopped = perform("Stopping OneDrive processes", stop_processes, _ONEDRIVE_PROCESSES,
                               allowed_executable_roots=onedrive_roots)
-    onedrive_uninstalled = onedrive_stopped and perform("Uninstalling OneDrive", _uninstall_onedrive, system_root)
+    if not onedrive_stopped or not perform("Uninstalling OneDrive", _uninstall_onedrive, system_root):
+        logger.warning("Skipping OneDrive cleanup because stopping or uninstalling OneDrive failed.")
+        return
+
     stopped_explorers = set()
     try:
         explorer_ready = perform("Stopping Explorer", stop_explorer, stopped_explorers)
         if explorer_ready:
             perform("Removing Explorer icon and thumbnail caches", _remove_cache_files, local_appdata)
-        if onedrive_uninstalled:
-            perform("Removing OneDrive shortcuts", remove_shortcuts, roots,
-                    allowed_executable_roots=onedrive_roots, executable_names=("OneDrive.exe",))
-            if explorer_ready and perform("Stopping remaining OneDrive processes", stop_processes,
-                                          _ONEDRIVE_PROCESSES, allowed_executable_roots=onedrive_roots):
-                for parent, name in ((local_appdata, r"Microsoft\OneDrive"),
-                                     (program_data, r"Microsoft\OneDrive"), (system_drive, "OneDriveTemp")):
-                    target = os.path.join(parent, name)
-                    perform(f"Removing OneDrive directory {target}", remove_path, target, parent)
-            for hive, path in (
-                (winreg.HKEY_CLASSES_ROOT, "CLSID\\" + _ONEDRIVE_CLSID),
-                (winreg.HKEY_CLASSES_ROOT, "Wow6432Node\\CLSID\\" + _ONEDRIVE_CLSID),
-                (winreg.HKEY_CURRENT_USER, _EXPLORER_KEY + "\\Desktop\\NameSpace\\" + _ONEDRIVE_CLSID),
-            ):
-                perform(f"Removing OneDrive integration {path}", _remove_registry_tree, hive, path)
-        else:
-            logger.warning("Skipping OneDrive cleanup because stopping or uninstalling OneDrive failed.")
+        perform("Removing OneDrive shortcuts", remove_shortcuts, roots,
+                allowed_executable_roots=onedrive_roots, executable_names=("OneDrive.exe",))
+        if explorer_ready and perform("Stopping remaining OneDrive processes", stop_processes,
+                                      _ONEDRIVE_PROCESSES, allowed_executable_roots=onedrive_roots):
+            for parent, name in ((local_appdata, r"Microsoft\OneDrive"),
+                                 (program_data, r"Microsoft\OneDrive"), (system_drive, "OneDriveTemp")):
+                target = os.path.join(parent, name)
+                perform(f"Removing OneDrive directory {target}", remove_path, target, parent)
+        for hive, path in (
+            (winreg.HKEY_CLASSES_ROOT, "CLSID\\" + _ONEDRIVE_CLSID),
+            (winreg.HKEY_CLASSES_ROOT, "Wow6432Node\\CLSID\\" + _ONEDRIVE_CLSID),
+            (winreg.HKEY_CURRENT_USER, _EXPLORER_KEY + "\\Desktop\\NameSpace\\" + _ONEDRIVE_CLSID),
+        ):
+            perform(f"Removing OneDrive integration {path}", _remove_registry_tree, hive, path)
     finally:
         if stopped_explorers:
             perform("Starting Explorer", start_explorer)
-    if failures:
-        raise RuntimeError("Some Outlook/OneDrive removal operations failed:\n" + "\n".join(failures))
 
 
 def main():
-    ensure_admin()
-    try:
-        _remove_outlook_onedrive()
-    except Exception as error:
-        logger.exception("Outlook and OneDrive removal failed")
-        show_error_popup(t("errors.outlook_onedrive_failed", {"error": error}), allow_continue=True)
-        logger.warning("Continuing after incomplete Outlook and OneDrive removal")
-        return
-    logger.info("Outlook and OneDrive removal completed successfully.")
+    run_uninstall("OneDrive", "errors.onedrive_removal_failed", _remove_onedrive)
 
 
 if __name__ == "__main__":

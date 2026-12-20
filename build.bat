@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set FileVersion=1.0.0.5
+set FileVersion=1.0.0.7
 set "ROOT=%~dp0"
 set "SCRIPT_BUNDLE_DIR=%ROOT%external_scripts"
 pushd "%ROOT%" || exit /b 1
@@ -31,7 +31,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
 	"Remove-Item -LiteralPath $zip2 -Force;"
 if errorlevel 1 exit /b 1
 
-python -m nuitka --standalone --enable-plugins=pyqt5 --include-qt-plugins=qml --remove-output --windows-console-mode=attach --windows-uac-admin --output-dir=dist --output-filename=Talon.exe --follow-imports --windows-icon-from-ico=media\ICON.ico --include-data-dir=media=media --include-data-dir=ui=ui --include-data-dir=locales=locales --include-data-dir=presets=presets --include-data-dir=external_scripts=external_scripts --include-data-files=external_scripts=external_scripts/=Raphire-Win11Debloat-*/Assets/Start/start2.bin --include-package=screens --include-package=configuration_components --product-name="Talon" --company-name="Raven Technologies Group LLC" --file-description="Simple utility to debloat Windows in 2 clicks." --file-version=%FileVersion% --product-version=%ProductVersion% --copyright="Copyright (c) 2026 Raven Technologies Group LLC" talon.py
+python -m nuitka --standalone --enable-plugins=pyqt5 --include-qt-plugins=qml --remove-output --windows-console-mode=attach --windows-uac-admin --output-dir=dist --output-filename=Talon.exe --follow-imports --windows-icon-from-ico=media\ICON.ico --include-data-dir=media=media --include-data-dir=ui=ui --include-data-dir=locales=locales --include-data-dir=presets=presets --include-data-dir=external_scripts=external_scripts --include-data-files=external_scripts=external_scripts/=Raphire-Win11Debloat-*/Assets/Start/start2.bin --include-package=screens --include-package=configuration_components --product-name="Talon" --company-name="Raven Technologies Group LLC" --file-description="Talon" --file-version=%FileVersion% --product-version=%ProductVersion% --copyright="Copyright (c) 2026 Raven Technologies Group LLC" talon.py
 if errorlevel 1 exit /b 1
 
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^

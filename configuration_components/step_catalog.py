@@ -4,7 +4,7 @@ import os
 import sys
 
 from configuration_components.localization import t
-from utilities.util_arguments import filter_deprecated_plan_items, format_arguments
+from utilities.util_arguments import UNINSTALL_STEPS, filter_deprecated_plan_items, format_arguments
 from utilities.util_edge import EDGE_PACKAGE_ID
 
 
@@ -49,7 +49,7 @@ BROWSER_TOOLTIP_KEYS = {browser["packageId"]: browser["tooltipKey"] for browser 
 
 STEP_SLUGS = [
     "remove-edge-permanently",
-    "uninstall-outlook-onedrive",
+    *UNINSTALL_STEPS,
     "remove-whatsapp",
     "remove-linkedin",
     "browser-installation",
@@ -70,10 +70,6 @@ STEP_PRESENTATION = {
     "remove-edge-permanently": {
         "textKey": "steps.remove_edge.text",
         "tooltipKey": "steps.remove_edge.tooltip",
-    },
-    "uninstall-outlook-onedrive": {
-        "textKey": "steps.uninstall_outlook_onedrive.text",
-        "tooltipKey": "steps.uninstall_outlook_onedrive.tooltip",
     },
     "browser-installation": {
         "textKey": "steps.browser_installation.text",

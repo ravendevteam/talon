@@ -13,7 +13,8 @@
             "title": "Trwa instalacja Talona",
             "guidance": "Prosimy nie dotykać klawiatury i myszy. W tle możesz zobaczyć, jak Talon pracuje.",
             "remove_edge": "Permanentne usuwanie Microsoft Edge...",
-            "uninstall_outlook_onedrive": "Odinstalowanie Outlooka oraz OneDrivea...",
+            "uninstall_outlook": "Odinstalowywanie aplikacji Outlook...",
+            "uninstall_onedrive": "Odinstalowywanie aplikacji OneDrive...",
             "browser_installation": "Instalowanie wybranej przez ciebie przeglądarki internetowej...",
             "debloat_windows_phase_one": "Faza pierwsza odchudzania Windowsa (WinUtil)...",
             "debloat_windows_phase_two": "Faza druga odchudzania Windowsa (Win11Debloat)...",
@@ -73,9 +74,13 @@
             "text": "Permanentnie usuń Microsoft Edge",
             "tooltip": "Odinstalowuje Microsoft Edge oraz zapobiega jego samoczynnemu powrotowi. Jeżeli chcesz, możesz go zainstalować z powrotem. Aplikacje wymagające składnika msedgewebview2 będą nadal działać."
         },
-        "uninstall_outlook_onedrive": {
-            "text": "Odinstaluj Outlook i OneDrivea",
-            "tooltip": "Odinstalowuje aplikację Outlooka oraz OneDrivea, ponieważ większość osób z nich nie korzysta. Jeżeli chcesz, możesz je zainstalować z powrotem."
+        "uninstall_outlook": {
+            "text": "Odinstaluj Outlook",
+            "tooltip": "Odinstalowuje aplikację Outlook i usuwa jej skróty."
+        },
+        "uninstall_onedrive": {
+            "text": "Odinstaluj OneDrive",
+            "tooltip": "Odinstalowuje aplikację OneDrive i usuwa jej integrację z Eksploratorem plików."
         },
         "remove_whatsapp": {
             "text": "Usuń WhatsApp",
@@ -129,6 +134,9 @@
         }
     },
     "errors": {
+        "outlook_removal_failed": "Nie udało się całkowicie usunąć aplikacji Outlook.\n{error}",
+        "onedrive_removal_failed": "Nie udało się całkowicie usunąć aplikacji OneDrive.\n{error}",
+        "theme_refresh_failed": "System Windows zapisał ustawienia motywu. Uruchom ponownie Eksplorator, aby odświeżyć pasek zadań.\n{error}",
         "store_unpin_failed": "Nie udało się odpiąć Microsoft Store od paska zadań.\n{error}",
         "app_removal_failed": "Nie udało się usunąć aplikacji {app}.\n{error}",
         "dialog_title": "Błąd",

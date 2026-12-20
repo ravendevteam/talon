@@ -13,7 +13,8 @@
             "title": "Talon इंस्टॉल हो रहा है",
             "guidance": "कृपया अपना कीबोर्ड या माउस का उपयोग न करें। आप Talon को काम करते हुए देख सकते हैं।",
             "remove_edge": "Microsoft Edge को स्थायी रूप से हटाया जा रहा है...",
-            "uninstall_outlook_onedrive": "Outlook और OneDrive को अनइंस्टॉल किया जा रहा है...",
+            "uninstall_outlook": "Outlook को अनइंस्टॉल किया जा रहा है...",
+            "uninstall_onedrive": "OneDrive को अनइंस्टॉल किया जा रहा है...",
             "browser_installation": "आपका चुना हुआ browser इंस्टॉल किया जा रहा है...",
             "debloat_windows_phase_one": "Windows को Debloat करना फेज़ एक (WinUtil)...",
             "debloat_windows_phase_two": "Windows को Debloat करना फेज़ दो (Win11Debloat)...",
@@ -73,9 +74,13 @@
             "text": "Microsoft Edge को स्थायी रूप से हटाएँ",
             "tooltip": "Microsoft Edge को अनइंस्टॉल करता है, और पुष्टि करता है कि यह वापस न आए। यदि आप चाहें तो आप इसे स्वयं दोबारा इंस्टॉल कर सकते हैं। इस पर निर्भर रहने वाले apps (msedgewebview2) अभी भी काम करेंगे।"
         },
-        "uninstall_outlook_onedrive": {
-            "text": "Outlook और OneDrive को अनइंस्टॉल करें",
-            "tooltip": "Outlook app और OneDrive को अनइंस्टॉल करता है, क्योंकि बहुत से लोग उनका उपयोग नहीं करते हैं। यदि आप चाहें तो आप उन्हें स्वयं दोबारा इंस्टॉल कर सकते हैं।"
+        "uninstall_outlook": {
+            "text": "Outlook को अनइंस्टॉल करें",
+            "tooltip": "Outlook ऐप को अनइंस्टॉल करता है और उसके शॉर्टकट हटाता है।"
+        },
+        "uninstall_onedrive": {
+            "text": "OneDrive को अनइंस्टॉल करें",
+            "tooltip": "OneDrive को अनइंस्टॉल करता है और फ़ाइल एक्सप्लोरर से उसका एकीकरण हटाता है।"
         },
         "remove_whatsapp": {
             "text": "WhatsApp हटाएँ",
@@ -129,6 +134,9 @@
         }
     },
     "errors": {
+        "outlook_removal_failed": "Outlook को पूरी तरह नहीं हटाया जा सका।\n{error}",
+        "onedrive_removal_failed": "OneDrive को पूरी तरह नहीं हटाया जा सका।\n{error}",
+        "theme_refresh_failed": "Windows ने थीम की सेटिंग सहेज ली हैं। टास्कबार को रीफ़्रेश करने के लिए एक्सप्लोरर फिर से शुरू करें।\n{error}",
         "store_unpin_failed": "टास्कबार से Microsoft Store को अनपिन नहीं किया जा सका।\n{error}",
         "app_removal_failed": "{app} हटाया नहीं जा सका।\n{error}",
         "dialog_title": "त्रुटि",
