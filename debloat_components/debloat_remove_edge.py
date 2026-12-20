@@ -17,10 +17,13 @@ from utilities.util_error_popup import show_error_popup
 from utilities.util_file_cleanup import checked_cleanup_path, remove_path
 from utilities.util_logger import logger
 from utilities.util_process import run_logged_process
-from utilities.util_shell import refresh_shell, remove_shortcuts, remove_taskbar_shortcut, shortcut_roots, stop_processes
+from utilities.util_shell import (
+    refresh_shell, remove_shortcuts, remove_taskbar_shortcut, shortcut_roots, stop_processes, unpin_from_taskbar,
+)
 
 
 _EDGE_APP_ID = "{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}"
+_EDGE_TASKBAR_SHORTCUT = "Microsoft Edge.lnk"
 _EDGE_EXECUTABLES = ("msedge.exe", "msedge_proxy.exe", "msedge_pwa_launcher.exe")
 _VERSION_DIRECTORY = re.compile(r"\d+\.\d+\.\d+\.\d+", re.ASCII)
 _UPDATE_POLICY_PATH = r"SOFTWARE\Policies\Microsoft\EdgeUpdate"
@@ -223,6 +226,7 @@ def _remove_edge():
             failures.append(f"{label}: {error}")
             return False
 
+    perform("Unpin Edge from the taskbar", unpin_from_taskbar, "MSEdge", shortcut=_EDGE_TASKBAR_SHORTCUT)
     for application, parent, machine in locations:
         perform(f"Uninstall Edge from {application}", _uninstall, application, parent, machine)
     stop_failures = stop_processes(_EDGE_EXECUTABLES, allowed_executable_roots=application_roots,
@@ -248,7 +252,7 @@ def _remove_edge():
         except Exception as error:
             logger.exception("Unable to discover Edge shortcut directories")
             failures.append(f"Edge shortcut directories: {error}")
-    perform("Delete Edge taskbar shortcut", remove_taskbar_shortcut, "Microsoft Edge.lnk")
+    perform("Delete Edge taskbar shortcut", remove_taskbar_shortcut, _EDGE_TASKBAR_SHORTCUT)
     perform("Refresh the Windows shell", refresh_shell)
     if failures:
         raise RuntimeError("Some Edge removal operations failed:\n" + "\n".join(failures))

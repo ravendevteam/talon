@@ -81,6 +81,7 @@ def _libraries():
         (ole.CoUninitialize, [], None),
         (ole.CoCreateInstance, [ctypes.POINTER(_GUID), ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(_GUID), ctypes.POINTER(ctypes.c_void_p)], ctypes.c_long),
         (ole.CoTaskMemFree, [ctypes.c_void_p], None),
+        (shell.SHCreateItemFromParsingName, [wintypes.LPCWSTR, ctypes.c_void_p, ctypes.POINTER(_GUID), ctypes.POINTER(ctypes.c_void_p)], ctypes.c_long),
         (shell.SHGetKnownFolderPath, [ctypes.POINTER(_GUID), wintypes.DWORD, wintypes.HANDLE, ctypes.POINTER(ctypes.c_void_p)], ctypes.c_long),
         (shell.ShellExecuteExW, [ctypes.POINTER(_SHELLEXECUTEINFO)], wintypes.BOOL),
         (shell.SHChangeNotify, [wintypes.LONG, wintypes.UINT, ctypes.c_void_p, ctypes.c_void_p], None),
@@ -386,7 +387,7 @@ def _checked_shortcut_path(root, path):
     return details
 
 
-def unpin_from_taskbar(folder, item):
+def _unpin_taskbar_app(app_id):
     _, _, shell = _libraries()
     user = ctypes.WinDLL("user32", use_last_error=True)
     user.LoadStringW.argtypes = [wintypes.HINSTANCE, wintypes.UINT, wintypes.LPWSTR, ctypes.c_int]
@@ -394,11 +395,11 @@ def unpin_from_taskbar(folder, item):
     label = ctypes.create_unicode_buffer(512)
     if not user.LoadStringW(shell._handle, 5387, label, len(label)):
         raise OSError("Windows did not provide the localized taskbar unpin command")
-    logger.info("Checking taskbar pin for %s", item)
+    logger.info("Checking taskbar pin for %s", app_id)
     run_powershell_command(r"""
 $ErrorActionPreference = 'Stop'
 $shell = New-Object -ComObject Shell.Application
-$folder = $shell.NameSpace($env:TALON_PIN_FOLDER)
+$folder = $shell.NameSpace('shell:AppsFolder')
 if ($null -eq $folder) { throw 'Unable to access the Windows Shell folder' }
 function Get-TalonUnpinVerb {
     $item = $folder.ParseName($env:TALON_PIN_ITEM)
@@ -425,13 +426,12 @@ for ($i = 0; $i -lt 10; $i++) {
 throw 'Explorer still offers the taskbar unpin command after the request'
 """, timeout=15, env={
         **os.environ,
-        "TALON_PIN_FOLDER": folder,
-        "TALON_PIN_ITEM": item,
+        "TALON_PIN_ITEM": app_id,
         "TALON_UNPIN_LABEL": label.value.replace("&", "").strip(),
     })
 
 
-def remove_taskbar_shortcut(filename):
+def _taskbar_shortcut(filename):
     if os.path.basename(filename) != filename or ":" in filename or not filename.casefold().endswith(".lnk"):
         raise ValueError("Expected a taskbar shortcut filename")
     roaming = os.environ["APPDATA"]
@@ -440,9 +440,51 @@ def remove_taskbar_shortcut(filename):
     path = os.path.join(roaming, r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar", filename)
     try:
         info = _checked_shortcut_path(roaming, path)
-        if not stat.S_ISREG(info.st_mode):
-            raise ValueError(f"Shortcut is not a regular file: {path}")
-        if info.st_file_attributes & stat.FILE_ATTRIBUTE_READONLY:
+    except FileNotFoundError:
+        logger.debug("Taskbar shortcut is already absent: %s", path)
+        return None
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError(f"Shortcut is not a regular file: {path}")
+    return path, info.st_file_attributes
+
+
+def _unpin_shortcut(path):
+    _, _, shell = _libraries()
+    clsid = _GUID.parse("a2a9545d-a0c2-42b4-9708-a0b2badd77c8")
+    iid = _GUID.parse("4cd19ada-25a5-4a32-b3b7-347bee5be36b")
+    item_iid = _GUID.parse("43826d1e-e718-42ee-bc55-a1e261c37bfe")
+    pins = ctypes.c_void_p()
+    item = ctypes.c_void_p()
+    with _com_apartment() as ole:
+        try:
+            _check_hresult(shell.SHCreateItemFromParsingName(path, None, ctypes.byref(item_iid), ctypes.byref(item)))
+            _check_hresult(ole.CoCreateInstance(ctypes.byref(clsid), None, 1, ctypes.byref(iid), ctypes.byref(pins)))
+            remove_from_list = _com_method(pins, 3, ctypes.c_long, ctypes.c_void_p)
+            _check_hresult(remove_from_list(pins, item))
+            logger.info("Requested taskbar unpin for shortcut: %s", path)
+        finally:
+            for pointer in (pins, item):
+                if pointer:
+                    _com_method(pointer, 2, wintypes.ULONG)(pointer)
+
+
+def unpin_from_taskbar(app_id, *, shortcut=None):
+    try:
+        _unpin_taskbar_app(app_id)
+    finally:
+        if shortcut:
+            link = _taskbar_shortcut(shortcut)
+            if link:
+                _unpin_shortcut(link[0])
+
+
+def remove_taskbar_shortcut(filename):
+    link = _taskbar_shortcut(filename)
+    if not link:
+        return
+    path, attributes = link
+    try:
+        if attributes & stat.FILE_ATTRIBUTE_READONLY:
             os.chmod(path, stat.S_IWRITE)
         os.unlink(path)
         logger.info("Removed taskbar shortcut: %s", path)
