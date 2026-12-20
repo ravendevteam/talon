@@ -162,6 +162,8 @@ Item {
 			}
 		}
 
+		ListScrollBar { view: configList }
+
 		Text {
 			anchors.centerIn: parent
 			visible: root.configItems.length === 0

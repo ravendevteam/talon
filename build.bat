@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set FileVersion=1.0.0.2
+set FileVersion=1.0.0.3
 set "ROOT=%~dp0"
 set "SCRIPT_BUNDLE_DIR=%ROOT%external_scripts"
 pushd "%ROOT%" || exit /b 1

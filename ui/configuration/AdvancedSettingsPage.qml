@@ -204,6 +204,8 @@ Item {
 		}
 	}
 
+	ListScrollBar { view: advancedArgsList }
+
 	Text {
 		anchors.left: parent.left
 		anchors.leftMargin: 36
