@@ -4,7 +4,7 @@ import winreg
 from utilities.util_logger import logger
 from utilities.util_error_popup import record_warning, show_error_popup
 from utilities.util_modify_registry import set_value
-from utilities.util_shell import notify_theme_change
+from utilities.util_shell import restart_explorer
 from configuration_components.localization import t
 
 
@@ -203,8 +203,8 @@ def main(registry_changes=None):
 
     if theme_written:
         try:
-            notify_theme_change()
-        except OSError as error:
+            restart_explorer()
+        except Exception as error:
             logger.warning(t("errors.theme_refresh_failed", {"error": error}), exc_info=True)
             record_warning()
 
