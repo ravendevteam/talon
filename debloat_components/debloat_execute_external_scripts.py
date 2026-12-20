@@ -19,6 +19,7 @@ from utilities.util_external_config import external_config_fields
 from utilities.util_json import load_json_file
 from utilities.util_logger import logger
 from utilities.util_powershell_handler import run_powershell_command, run_powershell_file
+from utilities.util_shell import refresh_start_menu
 from utilities.util_error_popup import record_warning, show_error_popup
 
 
@@ -256,6 +257,21 @@ def run_winutil(config_path=None):
     return True
 
 
+def _refresh_cleared_start(script_path, arguments):
+    flags = {arg.casefold().removesuffix(":$true") for arg in arguments}
+    if flags.isdisjoint({"-clearstart", "-clearstartallusers"}):
+        return
+    if flags.intersection({"-whatif", "-sysprep", "-user", "-skipexplorerrestart", "-norestartexplorer",
+                           "-replacestart", "-replacestartallusers"}):
+        return
+    template = os.path.join(os.path.dirname(script_path), "Assets", "Start", "start2.bin")
+    try:
+        refresh_start_menu(template)
+    except Exception as error:
+        logger.warning("Unable to verify or refresh the current user's Start layout: %s", error, exc_info=True)
+        record_warning()
+
+
 def run_win11debloat(config_path=None):
     base_path, user_config = _prepare_context(config_path)
 
@@ -283,6 +299,7 @@ def run_win11debloat(config_path=None):
         show_error_popup(t("errors.win11debloat_failed", {"error": e}), allow_continue=True)
         logger.warning("Continuing after incomplete Raphi Win11Debloat execution")
         return False
+    _refresh_cleared_start(win11debloat_path, win11debloat_args)
     logger.info("Successfully executed Raphi Win11Debloat")
     return True
 

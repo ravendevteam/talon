@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set FileVersion=1.0.0.3
+set FileVersion=1.0.0.4
 set "ROOT=%~dp0"
 set "SCRIPT_BUNDLE_DIR=%ROOT%external_scripts"
 pushd "%ROOT%" || exit /b 1
@@ -31,7 +31,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
 	"Remove-Item -LiteralPath $zip2 -Force;"
 if errorlevel 1 exit /b 1
 
-python -m nuitka --standalone --enable-plugins=pyqt5 --include-qt-plugins=qml --remove-output --windows-console-mode=attach --windows-uac-admin --output-dir=dist --output-filename=Talon.exe --follow-imports --windows-icon-from-ico=media\ICON.ico --include-data-dir=media=media --include-data-dir=ui=ui --include-data-dir=locales=locales --include-data-dir=presets=presets --include-data-dir=external_scripts=external_scripts --include-package=screens --include-package=configuration_components --product-name="Talon" --company-name="Raven Technologies Group LLC" --file-description="Simple utility to debloat Windows in 2 clicks." --file-version=%FileVersion% --product-version=%ProductVersion% --copyright="Copyright (c) 2026 Raven Technologies Group LLC" talon.py
+python -m nuitka --standalone --enable-plugins=pyqt5 --include-qt-plugins=qml --remove-output --windows-console-mode=attach --windows-uac-admin --output-dir=dist --output-filename=Talon.exe --follow-imports --windows-icon-from-ico=media\ICON.ico --include-data-dir=media=media --include-data-dir=ui=ui --include-data-dir=locales=locales --include-data-dir=presets=presets --include-data-dir=external_scripts=external_scripts --include-data-files=external_scripts=external_scripts/=Raphire-Win11Debloat-*/Assets/Start/start2.bin --include-package=screens --include-package=configuration_components --product-name="Talon" --company-name="Raven Technologies Group LLC" --file-description="Simple utility to debloat Windows in 2 clicks." --file-version=%FileVersion% --product-version=%ProductVersion% --copyright="Copyright (c) 2026 Raven Technologies Group LLC" talon.py
 if errorlevel 1 exit /b 1
 
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
@@ -40,6 +40,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
 	"if (-not (Test-Path -LiteralPath (Join-Path $dist 'Talon.exe') -PathType Leaf)) { throw 'Talon build output was not found' }; " ^
 	"$entries = @(Get-Item -LiteralPath $dist, (Split-Path -Parent $dist) -Force) + @(Get-ChildItem -LiteralPath $dist -Recurse -Force); " ^
 	"if ($entries | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint }) { throw 'Refusing to trim build output containing links or junctions' }; " ^
+	"$debloat = @(Get-ChildItem -LiteralPath (Join-Path $dist 'external_scripts') -Directory -Filter 'Raphire-Win11Debloat-*'); " ^
+	"if ($debloat.Count -ne 1) { throw 'Expected one packaged Win11Debloat directory' }; " ^
+	"$startTemplate = Get-Item -LiteralPath (Join-Path $debloat[0].FullName 'Assets\Start\start2.bin'); " ^
+	"if ($startTemplate.PSIsContainer -or $startTemplate.Length -eq 0) { throw 'Invalid Win11Debloat Start menu template' }; " ^
 	"$qmlFiles = @(Get-ChildItem -LiteralPath (Join-Path $dist 'ui') -Filter '*.qml' -File -Recurse); " ^
 	"if ($qmlFiles.Count -eq 0) { throw 'Packaged QML files were not found' }; " ^
 	"$imports = $qmlFiles | ForEach-Object { [regex]::Matches([IO.File]::ReadAllText($_.FullName), '\bimport\s+([A-Za-z][A-Za-z0-9_.]*)') }; " ^

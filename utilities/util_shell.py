@@ -431,8 +431,27 @@ throw 'Explorer still offers the taskbar unpin command after the request'
     })
 
 
+def remove_taskbar_shortcut(filename):
+    if os.path.basename(filename) != filename or ":" in filename or not filename.casefold().endswith(".lnk"):
+        raise ValueError("Expected a taskbar shortcut filename")
+    roaming = os.environ["APPDATA"]
+    if not os.path.isabs(roaming):
+        raise ValueError("APPDATA must be an absolute path")
+    path = os.path.join(roaming, r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar", filename)
+    try:
+        info = _checked_shortcut_path(roaming, path)
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError(f"Shortcut is not a regular file: {path}")
+        if info.st_file_attributes & stat.FILE_ATTRIBUTE_READONLY:
+            os.chmod(path, stat.S_IWRITE)
+        os.unlink(path)
+        logger.info("Removed taskbar shortcut: %s", path)
+    except FileNotFoundError:
+        logger.debug("Taskbar shortcut is already absent: %s", path)
+
+
 def remove_shortcuts(roots, patterns=(), *, allowed_executable_roots=None,
-                     executable_names=None, exact_executable_paths=None, taskbar_shortcut=None):
+                     executable_names=None, exact_executable_paths=None):
     failures = []
     allowed_roots = None if allowed_executable_roots is None else tuple(map(_executable_path, allowed_executable_roots))
     exact_paths = None if exact_executable_paths is None else frozenset(map(_executable_path, exact_executable_paths))
@@ -442,30 +461,19 @@ def remove_shortcuts(roots, patterns=(), *, allowed_executable_roots=None,
         raise ValueError("Executable names are required when selecting shortcuts by executable root")
     if names is not None and not restricted:
         raise ValueError("Shortcut executable names require selected executable paths or roots")
-    if taskbar_shortcut is not None and (
-        not restricted or os.path.basename(taskbar_shortcut) != taskbar_shortcut
-        or ":" in taskbar_shortcut or not taskbar_shortcut.casefold().endswith(".lnk")
-    ):
-        raise ValueError("Taskbar cleanup requires an exact shortcut filename and selected executable paths or roots")
     kernel, _, _ = _libraries()
 
-    def remove_link(root, path, ole, *, taskbar=False):
+    def remove_link(root, path, ole):
         try:
             if not stat.S_ISREG(_checked_shortcut_path(root, path).st_mode):
                 raise ValueError(f"Shortcut is not a regular file: {path}")
             if restricted:
                 data = _read_shortcut(path, ole, structured=True)
-                matched = (taskbar and not data["target"]) or _executable_allowed(
-                    data["target"], allowed_roots, exact_paths, names)
+                matched = _executable_allowed(data["target"], allowed_roots, exact_paths, names)
             else:
                 matched = _matches(_read_shortcut(path, ole), patterns)
             if not matched:
                 return
-            if taskbar:
-                try:
-                    unpin_from_taskbar(os.path.dirname(path), os.path.basename(path))
-                except Exception:
-                    logger.warning("Shell unpin failed for %s, continuing with shortcut cleanup", path, exc_info=True)
             details = _checked_shortcut_path(root, path)
             attributes = details.st_file_attributes
             if attributes & stat.FILE_ATTRIBUTE_READONLY:
@@ -481,13 +489,6 @@ def remove_shortcuts(roots, patterns=(), *, allowed_executable_roots=None,
 
     try:
         with _com_apartment() as ole:
-            if taskbar_shortcut is not None:
-                try:
-                    roaming = _known_folder("3eb685db-65f9-4cf6-a03a-e3ef65729f3d")
-                    taskbar = os.path.join(roaming, r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar")
-                    remove_link(roaming, os.path.join(taskbar, taskbar_shortcut), ole, taskbar=True)
-                except Exception as error:
-                    _failure(failures, "Unable to locate taskbar shortcuts", error)
             for root in roots:
                 root = os.path.abspath(root)
                 try:
@@ -527,14 +528,36 @@ def refresh_shell():
     return failures
 
 
-def _explorer_path(kernel):
+def _windows_directory(kernel):
     directory = ctypes.create_unicode_buffer(32768)
     length = kernel.GetSystemWindowsDirectoryW(directory, len(directory))
     if not length:
         raise ctypes.WinError(ctypes.get_last_error())
     if length >= len(directory):
         raise OSError("Windows directory exceeds the native path buffer")
-    return os.path.join(directory.value, "explorer.exe")
+    return directory.value
+
+
+def _explorer_path(kernel):
+    return os.path.join(_windows_directory(kernel), "explorer.exe")
+
+
+def refresh_start_menu(expected_layout):
+    package = "Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy"
+    layout = os.path.join(os.environ["LOCALAPPDATA"], "Packages", package, "LocalState", "start2.bin")
+    with open(expected_layout, "rb") as source, open(layout, "rb") as current:
+        template = source.read()
+        if not template or current.read(len(template) + 1) != template:
+            raise ValueError("The current user's Start layout does not match Win11Debloat's blank template")
+
+    kernel, _, _ = _libraries()
+    executable = "StartMenuExperienceHost.exe"
+    path = os.path.join(_windows_directory(kernel), "SystemApps", package, executable)
+    logger.info("Verified the blank Start layout. Refreshing Start in the current session.")
+    failures = stop_processes([executable], exact_executable_paths=(path,),
+                              session_id=_process_session_id(kernel, os.getpid()))
+    if failures:
+        raise RuntimeError("\n".join(failures))
 
 
 def stop_explorer(stopped_pids):

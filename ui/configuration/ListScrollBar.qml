@@ -18,6 +18,7 @@ Item {
 	}
 
 	Rectangle {
+		id: track
 		anchors.horizontalCenter: parent.horizontalCenter
 		height: parent.height
 		width: 4
@@ -28,7 +29,7 @@ Item {
 	Rectangle {
 		id: thumb
 		anchors.horizontalCenter: parent.horizontalCenter
-		width: pointer.containsMouse || pointer.pressed ? 8 : 6
+		width: track.width
 		height: Math.min(bar.height, Math.max(32, Math.round(bar.height * bar.view.visibleArea.heightRatio)))
 		y: Math.round(bar.travel * Math.max(0, Math.min(1, (bar.view.contentY - bar.view.originY) / Math.max(1, bar.scrollRange))))
 		radius: 2
