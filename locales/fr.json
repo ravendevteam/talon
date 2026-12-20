@@ -94,10 +94,6 @@
         "apply_background": {
             "text": "Application de l’arrière-plan du bureau",
             "tooltip": "Pour compléter l’apparence d’un système fraîchement débloqué, Talon définit votre arrière-plan de bureau sur un arrière-plan personnalisé de la marque Raven. L’arrière-plan voulu du bureau choisi est configurable dans les paramètres avancés."
-        },
-        "developer_mode": {
-            "text": "Mode développeur (cacher la fenêtre d'installation)",
-            "tooltip": "Lorsqu’il est activé, Talon s’exécute sans afficher la fenêtre d’installation en plein écran."
         }
     },
     "browsers": {
@@ -121,7 +117,6 @@
         "dialog_title": "Erreur",
         "stop_installation": "Arrêt de l'Installation",
         "continue_anyways": "Continue quand même",
-        "developer_console_failed": "Échec du lancement de la console Windows en mode développeur.\n{error}",
         "screen_launch_failed": "Échec du lancement de l'écran '{module_name}'.\n{error}",
         "screen_unexpected": "Une erreur inattendue s’est produit à l’écran '{module_name}'.\n{error}",
         "config_not_found": "Fichier de configuration introuvable: {path}",

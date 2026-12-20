@@ -93,10 +93,6 @@
         "apply_background": {
             "text": "Aplicar fondo de escritorio",
             "tooltip": "Para completar la apariencia de un sistema recién optimizado, Talon establece un fondo de escritorio personalizado con la marca Raven. El fondo exacto puede configurarse en la configuración avanzada."
-        },
-        "developer_mode": {
-            "text": "Modo desarrollador (ocultar superposición de instalación)",
-            "tooltip": "Cuando está habilitado, Talon se ejecuta sin mostrar la superposición de instalación a pantalla completa."
         }
     },
     "browsers": {
@@ -120,7 +116,6 @@
         "dialog_title": "Error",
         "stop_installation": "Detener instalación",
         "continue_anyways": "Continuar de todos modos",
-        "developer_console_failed": "No se pudo iniciar la ventana de consola del Modo Desarrollador.\n{error}",
         "screen_launch_failed": "No se pudo iniciar la pantalla '{module_name}'.\n{error}",
         "screen_unexpected": "Ocurrió un error inesperado en la pantalla '{module_name}'.\n{error}",
         "config_not_found": "Archivo de configuración no encontrado: {path}",

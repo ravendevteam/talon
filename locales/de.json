@@ -93,10 +93,6 @@
         "apply_background": {
             "text": "Desktop-Hintergrund anwenden",
             "tooltip": "Um das Erscheinungsbild eines frisch bereinigten Systems abzurunden, setzt Talon einen benutzerdefinierten Hintergrund im Raven-Design. Der genaue Hintergrund kann in den erweiterten Einstellungen konfiguriert werden."
-        },
-        "developer_mode": {
-            "text": "Entwicklermodus (Installations-Overlay ausblenden)",
-            "tooltip": "Wenn aktiviert, wird Talon ohne das Vollbild-Installations-Overlay ausgeführt."
         }
     },
     "browsers": {
@@ -120,7 +116,6 @@
         "dialog_title": "Fehler",
         "stop_installation": "Installation stoppen",
         "continue_anyways": "Trotzdem fortfahren",
-        "developer_console_failed": "Das Konsolenfenster des Entwicklermodus konnte nicht gestartet werden.\n{error}",
         "screen_launch_failed": "Der Bildschirm '{module_name}' konnte nicht gestartet werden.\n{error}",
         "screen_unexpected": "Im Bildschirm '{module_name}' ist ein unerwarteter Fehler aufgetreten.\n{error}",
         "config_not_found": "Konfigurationsdatei nicht gefunden: {path}",

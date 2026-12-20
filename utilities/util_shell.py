@@ -67,12 +67,13 @@ def _libraries():
         (kernel.CreateToolhelp32Snapshot, [wintypes.DWORD, wintypes.DWORD], wintypes.HANDLE),
         (kernel.Process32FirstW, [wintypes.HANDLE, ctypes.POINTER(_PROCESSENTRY32)], wintypes.BOOL),
         (kernel.Process32NextW, [wintypes.HANDLE, ctypes.POINTER(_PROCESSENTRY32)], wintypes.BOOL),
+        (kernel.ProcessIdToSessionId, [wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)], wintypes.BOOL),
         (kernel.OpenProcess, [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD], wintypes.HANDLE),
         (kernel.QueryFullProcessImageNameW, [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)], wintypes.BOOL),
         (kernel.TerminateProcess, [wintypes.HANDLE, wintypes.UINT], wintypes.BOOL),
         (kernel.WaitForSingleObject, [wintypes.HANDLE, wintypes.DWORD], wintypes.DWORD),
         (kernel.CloseHandle, [wintypes.HANDLE], wintypes.BOOL),
-        (kernel.GetWindowsDirectoryW, [wintypes.LPWSTR, wintypes.UINT], wintypes.UINT),
+        (kernel.GetSystemWindowsDirectoryW, [wintypes.LPWSTR, wintypes.UINT], wintypes.UINT),
         (kernel.SetFileAttributesW, [wintypes.LPCWSTR, wintypes.DWORD], wintypes.BOOL),
         (kernel.DeleteFileW, [wintypes.LPCWSTR], wintypes.BOOL),
         (ole.CoInitializeEx, [ctypes.c_void_p, wintypes.DWORD], ctypes.c_long),
@@ -174,8 +175,32 @@ def _request_process_close(process_id, failures):
     return requested
 
 
+def _process_session_id(kernel, process_id):
+    session = wintypes.DWORD()
+    if not kernel.ProcessIdToSessionId(process_id, ctypes.byref(session)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return session.value
+
+
+def _open_process(kernel, entry, session_id, failures):
+    pid = entry.th32ProcessID
+    try:
+        if session_id is not None and _process_session_id(kernel, pid) != session_id:
+            return None
+        handle = kernel.OpenProcess(0x00101001, False, pid)
+        if not handle:
+            raise ctypes.WinError(ctypes.get_last_error())
+        return handle
+    except OSError as error:
+        if error.winerror == 87:
+            logger.debug("Process already exited: %s (%s)", entry.szExeFile, pid)
+        else:
+            _failure(failures, f"Unable to open process {entry.szExeFile} ({pid})", error)
+        return None
+
+
 def stop_processes(patterns, *, allowed_executable_roots=None, exact_executable_paths=None,
-                   graceful_timeout_ms=0):
+                   graceful_timeout_ms=0, session_id=None, stopped_pids=None):
     failures = []
     if not isinstance(graceful_timeout_ms, int) or not 0 <= graceful_timeout_ms < 0xFFFFFFFF:
         raise ValueError("Graceful shutdown timeout must be a nonnegative finite number of milliseconds")
@@ -193,14 +218,8 @@ def stop_processes(patterns, *, allowed_executable_roots=None, exact_executable_
         while available:
             name = entry.szExeFile
             if _matches(name, patterns) or _matches(os.path.splitext(name)[0], patterns):
-                handle = kernel.OpenProcess(0x00101001, False, entry.th32ProcessID)
-                if not handle:
-                    error = ctypes.get_last_error()
-                    if error == 87:
-                        logger.debug("Process already exited: %s (%s)", name, entry.th32ProcessID)
-                    else:
-                        _failure(failures, f"Unable to open process {name} ({entry.th32ProcessID})", ctypes.WinError(error))
-                else:
+                handle = _open_process(kernel, entry, session_id, failures)
+                if handle:
                     try:
                         actual_name = ctypes.create_unicode_buffer(32768)
                         capacity = wintypes.DWORD(len(actual_name))
@@ -216,6 +235,8 @@ def stop_processes(patterns, *, allowed_executable_roots=None, exact_executable_
                             logger.warning("Skipping reused process ID %s: %s", entry.th32ProcessID, actual_name.value)
                         elif not _executable_allowed(actual_name.value, allowed_roots, exact_paths):
                             logger.debug("Leaving process outside selected executable paths: %s (%s)", actual_name.value, entry.th32ProcessID)
+                        elif session_id is not None and _process_session_id(kernel, entry.th32ProcessID) != session_id:
+                            logger.debug("Leaving process in another session: %s (%s)", name, entry.th32ProcessID)
                         else:
                             state = kernel.WaitForSingleObject(handle, 0)
                             if state == 0xFFFFFFFF:
@@ -227,8 +248,10 @@ def stop_processes(patterns, *, allowed_executable_roots=None, exact_executable_
                                     state = kernel.WaitForSingleObject(handle, graceful_timeout_ms)
                                     if state == 0xFFFFFFFF:
                                         raise ctypes.WinError(ctypes.get_last_error())
-                                if state != 0:
-                                    if not kernel.TerminateProcess(handle, 1):
+                                stopped = state == 0
+                                if not stopped:
+                                    stopped = kernel.TerminateProcess(handle, 1)
+                                    if not stopped:
                                         error = ctypes.get_last_error()
                                         if kernel.WaitForSingleObject(handle, 0) != 0:
                                             raise ctypes.WinError(error)
@@ -237,7 +260,10 @@ def stop_processes(patterns, *, allowed_executable_roots=None, exact_executable_
                                     raise ctypes.WinError(ctypes.get_last_error())
                                 if wait_result != 0:
                                     raise TimeoutError(f"Process did not exit within 10 seconds (wait result {wait_result})")
-                                logger.info("Stopped process %s (%s)", name, entry.th32ProcessID)
+                                if stopped:
+                                    if stopped_pids is not None:
+                                        stopped_pids.add(entry.th32ProcessID)
+                                    logger.info("Stopped process %s (%s)", name, entry.th32ProcessID)
                     except Exception as error:
                         _failure(failures, f"Unable to stop process {name} ({entry.th32ProcessID})", error)
                     finally:
@@ -423,22 +449,34 @@ def refresh_shell():
     return failures
 
 
+def _explorer_path(kernel):
+    directory = ctypes.create_unicode_buffer(32768)
+    length = kernel.GetSystemWindowsDirectoryW(directory, len(directory))
+    if not length:
+        raise ctypes.WinError(ctypes.get_last_error())
+    if length >= len(directory):
+        raise OSError("Windows directory exceeds the native path buffer")
+    return os.path.join(directory.value, "explorer.exe")
+
+
+def stop_explorer(stopped_pids):
+    kernel, _, _ = _libraries()
+    return stop_processes(
+        ["explorer.exe"], exact_executable_paths=(_explorer_path(kernel),),
+        session_id=_process_session_id(kernel, os.getpid()), stopped_pids=stopped_pids,
+    )
+
+
 def start_explorer():
     failures = []
     kernel, _, shell = _libraries()
     info = _SHELLEXECUTEINFO()
     try:
         with _com_apartment():
-            directory = ctypes.create_unicode_buffer(32768)
-            length = kernel.GetWindowsDirectoryW(directory, len(directory))
-            if not length:
-                raise ctypes.WinError(ctypes.get_last_error())
-            if length >= len(directory):
-                raise OSError("Windows directory exceeds the native path buffer")
             info.cbSize = ctypes.sizeof(info)
             info.fMask = 0x00000540
             info.lpVerb = "open"
-            info.lpFile = os.path.join(directory.value, "explorer.exe")
+            info.lpFile = _explorer_path(kernel)
             info.nShow = 1
             if not shell.ShellExecuteExW(ctypes.byref(info)):
                 raise ctypes.WinError(ctypes.get_last_error())

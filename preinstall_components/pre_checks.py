@@ -8,6 +8,39 @@ from utilities.util_error_popup import show_error_popup
 from utilities.util_logger import logger
 from configuration_components.localization import t
 
+
+_ERROR_ACCESS_DENIED = 5
+_ERROR_ALREADY_EXISTS = 183
+_instance_mutex = None
+
+
+def acquire_instance() -> bool:
+    global _instance_mutex
+    if _instance_mutex is not None:
+        return True
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
+    kernel32.CreateMutexW.restype = wintypes.HANDLE
+    handle = kernel32.CreateMutexW(None, False, r"Global\RavenTechnologiesGroup.Talon")
+    error = ctypes.get_last_error()
+    if not handle:
+        if error == _ERROR_ACCESS_DENIED:
+            return False
+        raise ctypes.WinError(error)
+    if error == _ERROR_ALREADY_EXISTS:
+        kernel32.CloseHandle(wintypes.HANDLE(handle))
+        return False
+    _instance_mutex = handle
+    return True
+
+
+def release_instance():
+    global _instance_mutex
+    if _instance_mutex is not None:
+        ctypes.windll.kernel32.CloseHandle(wintypes.HANDLE(_instance_mutex))
+        _instance_mutex = None
+
+
 def _check_temp_writable() -> bool:
     temp_root = os.environ.get("TEMP", tempfile.gettempdir())
     talon_dir = os.path.join(temp_root, "talon")

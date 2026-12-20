@@ -1,5 +1,4 @@
 import ctypes
-import re
 import sys
 import time
 import winreg
@@ -10,17 +9,10 @@ from configuration_components.localization import t
 from utilities.util_error_popup import show_error_popup
 from utilities.util_logger import logger
 from utilities.util_modify_registry import set_value
-from utilities.util_windows_check import supports_group_policy
+from utilities.util_windows_update import resolve_update_settings
 
 
 _POLICY_PATH = r"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate"
-_UPDATE_SETTINGS = {
-    "DeferFeatureUpdates": 1,
-    "DeferFeatureUpdatesPeriodInDays": 365,
-    "DeferQualityUpdates": 1,
-    "DeferQualityUpdatesPeriodInDays": 4,
-    "ExcludeWUDriversInQualityUpdate": 1,
-}
 _AU_PATH = _POLICY_PATH + r"\AU"
 _LEGACY_VERSION_PIN = {
     "ProductVersion": "Windows 11",
@@ -229,26 +221,9 @@ def _remove_legacy_policy(supported: bool) -> bool:
         return bool(obsolete)
 
 
-def _home_update_settings():
-    access = winreg.KEY_READ | winreg.KEY_WOW64_64KEY
-    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
-                        r"SOFTWARE\Microsoft\Windows NT\CurrentVersion", 0, access) as key:
-        release, kind = winreg.QueryValueEx(key, "DisplayVersion")
-    if kind != winreg.REG_SZ or not isinstance(release, str) or not re.fullmatch(r"\d{2}H[12]", release):
-        raise ValueError(f"Unable to determine the installed Windows release: {release!r}")
-    return {
-        "DeferQualityUpdates": 1,
-        "DeferQualityUpdatesPeriodInDays": 4,
-        "ProductVersion": "Windows 11",
-        "TargetReleaseVersion": 1,
-        "TargetReleaseVersionInfo": release,
-    }
-
-
 def main():
     try:
-        supported = supports_group_policy(strict=True)
-        settings = _UPDATE_SETTINGS if supported else _home_update_settings()
+        supported, settings = resolve_update_settings()
     except Exception as error:
         logger.exception("Failed to read Windows edition; update policies were left unchanged")
         show_error_popup(t("errors.windows_edition_failed", {"error": error}), allow_continue=False)

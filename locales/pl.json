@@ -94,10 +94,6 @@
         "apply_background": {
             "text": "Ustaw tło pulpitu",
             "tooltip": "Dla kompletności wyglądu odchudzonego systemu Talon ustawia tło twojego pulpitu na niestandardowe, z logo Raven. Jeżeli chcesz, aby zostało ustawione inne, możesz skonfigurować to w ustawieniach zaawansowanych."
-        },
-        "developer_mode": {
-            "text": "Tryb Programisty (ukrywa nakładkę podczas instalacji)",
-            "tooltip": "Podczas działania w Trybie Programisty, Talon przeprowadza proces instalacji bez użycia pełnoekranowej nakładki."
         }
     },
     "browsers": {
@@ -121,7 +117,6 @@
         "dialog_title": "Błąd",
         "stop_installation": "Zatrzymaj instalację",
         "continue_anyways": "Kontynuuj mimo to",
-        "developer_console_failed": "Nie udało się uruchomić okna konsoli Trybu Programisty.\n{error}",
         "screen_launch_failed": "Nie udało się uruchomić ekranu '{module_name}'.\n{error}",
         "screen_unexpected": "Wystąpił nieoczekiwany błąd w ekranie '{module_name}'.\n{error}",
         "config_not_found": "Plik konfiguracyjny nie został odnaleziony: {path}",

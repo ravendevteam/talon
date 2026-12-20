@@ -7,7 +7,7 @@ from PyQt5.QtWidgets import QApplication, QFileDialog
 from configuration_components import install_plan, step_catalog
 from configuration_components.localization import t
 from utilities.util_error_popup import show_error_popup
-from utilities.util_json import load_json_file
+from utilities.util_json import load_json_file, save_json_file_atomic
 from utilities.util_logger import logger
 
 
@@ -127,7 +127,7 @@ class ConfigurationBridge(QObject):
             data = install_plan.load_install_plan()
             items = [install_plan.normalize_item(item) for item in data.get("items", [])]
             out = []
-            known_keys = set(step_catalog.BOOL_OPTION_SLUGS + step_catalog.STEP_SLUGS)
+            known_keys = set(step_catalog.STEP_SLUGS)
             for it in items:
                 label = it["text"]
                 if it["key"] in known_keys:
@@ -292,8 +292,7 @@ class ConfigurationBridge(QObject):
                 return
             if not path.lower().endswith(".json"):
                 path = f"{path}.json"
-            with open(path, "w", encoding="utf-8") as f:
-                json.dump(data, f, indent=2)
+            save_json_file_atomic(path, data)
         except Exception as e:
             self._handle_error("errors.export_plan_failed", e)
 

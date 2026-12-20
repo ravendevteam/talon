@@ -121,10 +121,6 @@
         "apply_background": {
             "text": "Apply desktop background",
             "tooltip": "To complete the look of a freshly debloated system, Talon sets your desktop background to a custom Raven-branded one. The exact desktop background of choice is configurable in the Advanced settings."
-        },
-        "developer_mode": {
-            "text": "Developer mode (hide installation overlay)",
-            "tooltip": "When enabled, Talon runs without showing the full-screen install overlay."
         }
     },
     "browsers": {
@@ -148,7 +144,6 @@
         "dialog_title": "Error",
         "stop_installation": "Stop Installation",
         "continue_anyways": "Continue Anyways",
-        "developer_console_failed": "Failed to launch Developer Mode console window.\n{error}",
         "screen_launch_failed": "Failed to launch screen '{module_name}'.\n{error}",
         "screen_unexpected": "An unexpected error occurred in screen '{module_name}'.\n{error}",
         "config_not_found": "Config file not found: {path}",

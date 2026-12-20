@@ -1,22 +1,19 @@
 > [!NOTE]
-> All of our free software is designed to respect your privacy, while being as simple to use as possible. Our free software is licensed under the [BSD-3-Clause license](https://raventechnologiesgroup.com/BSD-3-Clause.txt). By using our software, you acknowledge and agree to the terms of the license.
+> Our free software is licensed under the [BSD-3-Clause license](https://raventechnologiesgroup.com/BSD-3-Clause.txt). By using our software, you acknowledge and agree to the terms of the license.
 
 Windows the way you want it, in 2 clicks.
 
 A FAQ is available [here](https://raventechnologiesgroup.com/talon/#talon-faq-heading). Documentation is available [here](https://github.com/ravendevteam/talon/blob/main/DOCUMENTATION.md).
 
-## Installation
-You can get Talon from [here](https://raventechnologiesgroup.com/talon).
+## Run Via PowerShell (Recommended)
 
-## Run Via PowerShell (Main Method)
-
-Talon can be ran via PowerShell. This is a great choice if you're more tech savvy and/or you don't want to deal with the difficulties of Windows Defender. Open PowerShell as Administrator, then run the following command:
+Talon can be ran via PowerShell, and is the recommended way of running it. Open PowerShell as Administrator, then run the following command:
 
 ```
 irm https://debloat.win | iex
 ```
 
-## Run Talon as an Executable (Legacy Method)
+## Run Talon as an Executable (Legacy)
 
 This is the old-fashioned way of running Talon, which allows you to utilize command-line arguments and use Talon in more advanced ways, but is also more complex.
 

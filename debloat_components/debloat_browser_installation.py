@@ -4,6 +4,7 @@ from configuration_components.localization import t
 from utilities.util_chocolatey import (
     ensure_chocolatey,
     install_choco_package,
+    is_preinstalled_edge,
     normalize_chocolatey_packages,
 )
 from utilities.util_error_popup import show_error_popup
@@ -28,6 +29,9 @@ def main(selected_browser_package=None):
         logger.error(f"Error reading browser choice metadata: {error}")
         show_error_popup(t("errors.browser_metadata_error", {"error": error}), allow_continue=False)
         sys.exit(1)
+    if is_preinstalled_edge(pkg_id):
+        logger.info("Skipping browser installation, Microsoft Edge is already installed.")
+        return
     ensure_chocolatey()
     install_vcredist()
     install_browser(pkg_id)

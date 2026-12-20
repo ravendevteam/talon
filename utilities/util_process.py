@@ -5,6 +5,9 @@ import time
 from utilities.util_logger import logger
 
 
+_CLEANUP_TIMEOUT = 5
+
+
 def wait_for_logged_process(
     proc,
     label,
@@ -16,7 +19,7 @@ def wait_for_logged_process(
     stream_errors = []
     termination_failed = threading.Event()
     started = time.monotonic()
-    timed_out = False
+    cancelled = False
 
     def terminate(reason):
         try:
@@ -64,6 +67,18 @@ def wait_for_logged_process(
         )
         reader.start()
         threads.append(reader)
+
+    def finish(*, bounded):
+        deadline = time.monotonic() + _CLEANUP_TIMEOUT if bounded else None
+        try:
+            return proc.wait(timeout=_CLEANUP_TIMEOUT if bounded else None)
+        finally:
+            for reader in threads:
+                remaining = max(0, deadline - time.monotonic()) if bounded else None
+                reader.join(timeout=remaining)
+                if reader.is_alive():
+                    logger.warning(f"Output reader for {label} did not stop; output may be incomplete")
+
     try:
         while proc.poll() is None:
             if termination_failed.is_set():
@@ -72,34 +87,29 @@ def wait_for_logged_process(
                 raise RuntimeError(f"Failed to capture all output from {label}") from stream_errors[0]
             if timeout is not None and time.monotonic() - started >= timeout:
                 logger.error(f"{label} timed out after {timeout} seconds")
-                timed_out = True
-                proc.kill()
-                break
+                raise subprocess.TimeoutExpired(proc.args, timeout)
             if cancel_event and cancel_event.is_set():
                 if not terminate("external cancellation"):
                     raise RuntimeError(f"Unable to cancel {label}")
+                cancelled = True
                 break
             time.sleep(0.1)
-        returncode = proc.wait()
-        for reader in threads:
-            reader.join()
-    except BaseException:
-        logger.exception(f"Failed while waiting for {label}")
-        terminate("process monitoring failed")
+    except BaseException as error:
+        if isinstance(error, subprocess.TimeoutExpired):
+            try:
+                proc.kill()
+            except Exception:
+                logger.exception(f"Failed to kill {label} after timeout")
+                terminate("timeout")
+        else:
+            logger.exception(f"Failed while waiting for {label}")
+            terminate("process monitoring failed")
         try:
-            proc.wait(timeout=5)
+            finish(bounded=True)
         except BaseException:
             logger.exception(f"Failed to finish waiting for {label} during cleanup")
-        for reader in threads:
-            try:
-                reader.join(timeout=5)
-                if reader.is_alive():
-                    logger.error(f"Output reader for {label} did not stop; output may be incomplete")
-            except BaseException:
-                logger.exception(f"Failed to join output reader for {label} during cleanup")
         raise
-    if timed_out:
-        raise subprocess.TimeoutExpired(proc.args, timeout)
+    returncode = finish(bounded=timeout is not None or cancelled)
     if stream_errors:
         raise RuntimeError(f"Failed to capture all output from {label}") from stream_errors[0]
     return returncode

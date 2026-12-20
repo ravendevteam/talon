@@ -5,31 +5,21 @@ import ssl
 import tempfile
 import glob
 import re
-import shlex
 import urllib.request
 import urllib.parse
 from configuration_components import step_catalog
 from configuration_components.config_validation import (
-    normalize_win11debloat_args_text,
+    normalize_win11debloat_args,
     normalize_winutil_config,
+    validate_config_payload,
     validate_winutil_selections,
 )
 from configuration_components.localization import t
+from utilities.util_external_config import external_config_fields
 from utilities.util_json import load_json_file
 from utilities.util_logger import logger
-from utilities.util_powershell_handler import run_powershell_command
+from utilities.util_powershell_handler import run_powershell_command, run_powershell_file
 from utilities.util_error_popup import record_warning, show_error_popup
-
-
-def _split_arguments(value):
-    if isinstance(value, list):
-        normalize_win11debloat_args_text(value)
-        return list(value)
-    lexer = shlex.shlex(normalize_win11debloat_args_text(value), posix=True)
-    lexer.whitespace_split = True
-    lexer.commenters = ""
-    lexer.escape = ""
-    return list(lexer)
 
 
 def _powershell_literal(value):
@@ -86,7 +76,9 @@ def _download_config(url: str) -> str:
 
 def _load_json_config(path: str, label: str):
     try:
-        return load_json_file(path)
+        config = load_json_file(path)
+        validate_config_payload(config)
+        return config
     except Exception as e:
         logger.error(f"Failed to load {label} config: {e}")
         try:
@@ -107,55 +99,55 @@ def _write_temp_config(data, prefix: str) -> str:
     return tmp_path
 
 
-def _normalize_winutil_tweaks(value):
-    return normalize_winutil_config(value)["WPFTweaks"]
-
-
 def _extract_winutil_config(data):
-    if isinstance(data, list):
-        return _normalize_winutil_tweaks(data)
-    if not isinstance(data, dict):
-        raise ValueError("External configuration must be an object or a WinUtil selection list.")
-    if any(key in data for key in ("winutil_config", "WinUtil", "payload")):
-        return _normalize_winutil_tweaks(data)
-    if any(key in data for key in ("WPFTweaks", "WPFInstall", "WPFFeature", "WPFAppx", "WPFToggle", "Install")):
-        selections = {key: value for key, value in data.items()
-                      if key not in ("win11debloat_args", "Win11Debloat")}
-        return _normalize_winutil_tweaks(selections)
-    return None
+    fields = external_config_fields(data)
+    if "winutil_config" not in fields:
+        return None
+    return normalize_winutil_config(fields["winutil_config"])["WPFTweaks"]
 
 
 def _extract_win11debloat_args(data):
-    if not isinstance(data, dict):
-        if isinstance(data, list):
-            return None
-        raise ValueError("External configuration must be an object or a WinUtil selection list.")
-    if "win11debloat_args" in data:
-        return _split_arguments(data["win11debloat_args"])
-    if "Win11Debloat" not in data:
+    fields = external_config_fields(data)
+    if "win11debloat_args" not in fields:
         return None
-    win11 = data["Win11Debloat"]
-    if isinstance(win11, dict):
-        if len(win11) != 1 or not set(win11).issubset({"Args", "args"}):
-            raise ValueError("Win11Debloat configuration supports only one Args or args field.")
-        if "Args" in win11:
-            args = win11["Args"]
-        elif "args" in win11:
-            args = win11["args"]
-        else:
-            raise ValueError("Win11Debloat configuration must contain Args or args.")
-    else:
-        args = win11
-    return _split_arguments(args)
+    return normalize_win11debloat_args(fields["win11debloat_args"])
+
+
+def _base_path():
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _resolve_winutil(base_path, selections):
+    path = os.path.join(base_path, "external_scripts", "winutil.ps1")
+    if not os.path.isfile(path):
+        raise FileNotFoundError(t("errors.bundled_winutil_missing", {"path": path}))
+    return path, validate_winutil_selections(path, selections)
+
+
+def _resolve_win11debloat(base_path, arguments):
+    if all(arg.strip().casefold() in ("", "-silent") for arg in arguments):
+        return None
+    pattern = os.path.join(glob.escape(base_path), "external_scripts", "Raphire-Win11Debloat-*", "Win11Debloat.ps1")
+    candidates = [path for path in glob.glob(pattern) if os.path.isfile(path)]
+    if not candidates:
+        raise FileNotFoundError(t("errors.bundled_win11debloat_missing", {"path": pattern}))
+    if len(candidates) > 1:
+        raise ValueError("Expected exactly one Win11Debloat bundle in external_scripts.")
+    return candidates[0]
+
+
+def validate_bundled_scripts(plan):
+    enabled = {item["key"] for item in plan["items"] if item["enabled"]}
+    base_path = _base_path()
+    if "debloat-windows-phase-one" in enabled:
+        _resolve_winutil(base_path, plan["winutil_config"])
+    if "debloat-windows-phase-two" in enabled:
+        _resolve_win11debloat(base_path, normalize_win11debloat_args(plan["win11debloat_args"]))
 
 
 def _prepare_context(config_path=None):
-    if getattr(sys, "frozen", False):
-        base_path = os.path.dirname(sys.executable)
-    else:
-        components_dir = os.path.dirname(os.path.abspath(__file__))
-        base_path = os.path.dirname(components_dir)
-
     if config_path and isinstance(config_path, str) and _is_url(config_path):
         try:
             config_path = _download_config(config_path)
@@ -171,7 +163,7 @@ def _prepare_context(config_path=None):
             sys.exit(1)
 
     user_config = None
-    if config_path:
+    if config_path is not None:
         if not os.path.exists(config_path):
             logger.error(f"Config not found: {config_path}")
             try:
@@ -183,13 +175,11 @@ def _prepare_context(config_path=None):
                 logger.exception("Failed to report installation error")
             sys.exit(1)
         user_config = _load_json_config(config_path, "custom")
-        if not isinstance(user_config, (dict, list)):
-            raise ValueError("External configuration must be an object or a WinUtil selection list.")
         logger.info(f"Using custom config: {config_path}")
     else:
         logger.info("Using embedded defaults from install_plan/runtime.")
 
-    return base_path, user_config
+    return _base_path(), user_config
 
 
 def run_winutil(config_path=None):
@@ -203,24 +193,17 @@ def run_winutil(config_path=None):
     if winutil_config is None:
         winutil_config = step_catalog.default_winutil_tweaks()
 
-    winutil_path = os.path.join(base_path, "external_scripts", "winutil.ps1")
-    if not os.path.exists(winutil_path):
-        logger.error(f"Bundled WinUtil script not found: {winutil_path}")
-        try:
-            show_error_popup(
-                t("errors.bundled_winutil_missing", {"path": winutil_path}),
-                allow_continue=False,
-            )
-        except Exception:
-            logger.exception("Failed to report installation error")
+    try:
+        winutil_path, winutil_config = _resolve_winutil(base_path, winutil_config)
+    except (OSError, ValueError) as error:
+        show_error_popup(str(error), allow_continue=False)
         sys.exit(1)
 
     logger.info("Executing ChrisTitusTech WinUtil")
-    winutil_config = validate_winutil_selections(winutil_path, winutil_config)
     winutil_config_path = _write_temp_config(winutil_config, "talon_winutil_")
     logger.info(f"Using WinUtil config: {winutil_config_path}")
     try:
-        run_powershell_command(_script_command(winutil_path, ["-Config", winutil_config_path]))
+        run_powershell_file(winutil_path, "-Config", winutil_config_path)
     except Exception as e:
         logger.exception("Failed to execute ChrisTitusTech WinUtil")
         show_error_popup(t("errors.winutil_failed", {"error": e}), allow_continue=True)
@@ -248,29 +231,16 @@ def run_win11debloat(config_path=None):
             logger.info("Custom config has no Win11Debloat args; using embedded default Win11Debloat args.")
     if win11debloat_args is None:
         win11debloat_args = step_catalog.default_win11debloat_args()
-
-    win11debloat_path = ""
-    candidates = sorted(
-        glob.glob(os.path.join(base_path, "external_scripts", "Raphire-Win11Debloat-*", "Win11Debloat.ps1"))
-    )
-    if len(candidates) > 1:
-        raise ValueError("Expected exactly one Win11Debloat bundle in external_scripts.")
-    if candidates:
-        win11debloat_path = candidates[-1]
-    if not os.path.exists(win11debloat_path):
-        logger.error(f"Bundled Win11Debloat script not found: {win11debloat_path}")
-        try:
-            show_error_popup(
-                t("errors.bundled_win11debloat_missing", {"path": win11debloat_path}),
-                allow_continue=False,
-            )
-        except Exception:
-            logger.exception("Failed to report installation error")
+    try:
+        win11debloat_path = _resolve_win11debloat(base_path, win11debloat_args)
+    except (OSError, ValueError) as error:
+        show_error_popup(str(error), allow_continue=False)
         sys.exit(1)
+    if win11debloat_path is None:
+        logger.info("Skipping Win11Debloat because no actions were selected.")
+        return True
 
     logger.info("Executing Raphi Win11Debloat")
-    if not win11debloat_args:
-        raise ValueError("Win11Debloat requires at least one argument for an enabled step.")
     try:
         run_powershell_command(_script_command(win11debloat_path, win11debloat_args))
     except Exception as e:

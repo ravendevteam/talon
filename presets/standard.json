@@ -9,7 +9,6 @@
   "chocolatey_packages": [],
   "group_policy_changes": [],
   "items": [
-    {"key": "developer-mode", "enabled": false},
     {"key": "remove-edge-permanently", "enabled": true},
     {"key": "uninstall-outlook-onedrive", "enabled": true},
     {"key": "browser-installation", "enabled": true},
@@ -38,7 +37,7 @@
       "WPFTweaksDisableStoreSearch"
     ]
   },
-  "win11debloat_args": "-Silent -RemoveApps -RemoveGamingApps -DisableGameBarIntegration -DisableTelemetry -DisableBing -DisableStoreSearchSuggestions -DisableSuggestions -DisableLockscreenTips -RevertContextMenu -TaskbarAlignLeft -HideSearchTb -DisableWidgets -DisableCopilot -ClearStartAllUsers -DisableDVR -DisableStartRecommended -ExplorerToThisPC -HideHome -DisableMouseAcceleration -DisableDesktopSpotlight -DisableSettings365Ads -DisableSettingsHome -DisablePaintAI -DisableNotepadAI -DisableEdgeAI -DisableStickyKeys -DisableEdgeAds -DisableBraveBloat -DisableRecall -DisableAISvcAutoStart -DisableClickToDo -DisableSnapLayouts -DisableSearchHistory -DisableDeliveryOptimization",
+  "win11debloat_args": "-Silent -RemoveApps -RemoveGamingApps -DisableGameBarIntegration -DisableTelemetry -DisableBing -DisableStoreSearchSuggestions -DisableSuggestions -DisableLockscreenTips -RevertContextMenu -TaskbarAlignLeft -HideSearchTb -DisableWidgets -DisableCopilot -ClearStartAllUsers -DisableDVR -DisableStartRecommended -ExplorerToThisPC -HideHome -DisableMouseAcceleration -DisableDesktopSpotlight -DisableSettings365Ads -DisableSettingsHome -DisablePaintAI -DisableNotepadAI -DisableEdgeAI -DisableStickyKeys -DisableEdgeAds -DisableBraveBloat -DisableRecall -DisableAISvcAutoStart -DisableSnapLayouts -DisableDeliveryOptimization",
   "registry_changes": null,
   "applied_background_path": ""
 }

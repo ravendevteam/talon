@@ -1,6 +1,7 @@
 ﻿import os
 import sys
 import ctypes
+from preinstall_components.pre_checks import release_instance
 from utilities.util_logger import logger
 from utilities.util_error_popup import show_error_popup
 from configuration_components.localization import t
@@ -27,6 +28,7 @@ def run_as_admin():
     cwd = os.getcwd()
     logger.info(f"Elevating: {executable} {params}")
     try:
+        release_instance()
         result = ctypes.windll.shell32.ShellExecuteW(
             None,
             "runas",

@@ -7,8 +7,11 @@ from debloat_components.debloat_group_policy import normalize_group_policy_chang
 from configuration_components import step_catalog
 from configuration_components.config_validation import normalize_winutil_config, normalize_win11debloat_args_text
 from configuration_components.localization import t
+from utilities.util_arguments import filter_deprecated_plan_items
 from utilities.util_chocolatey import normalize_chocolatey_packages
-from utilities.util_json import load_json_file
+from utilities.util_edge import EDGE_PACKAGE_ID
+from utilities.util_external_config import external_config_fields
+from utilities.util_json import load_json_file, save_json_file_atomic
 from utilities.util_logger import logger
 from utilities.util_windows_check import supports_group_policy as group_policy_available
 
@@ -38,7 +41,12 @@ def default_registry_changes():
 
 
 def format_win11debloat_args_for_editor(value) -> str:
-    return "\n".join(normalize_win11debloat_args_text(value).split())
+    try:
+        return normalize_win11debloat_args_text(value, separator="\n")
+    except ValueError:
+        if isinstance(value, str):
+            return value
+        raise
 
 
 def normalize_registry_changes(value):
@@ -67,7 +75,7 @@ def normalize_metadata_fields(data: dict):
         value = data.get(field, default)
         try:
             value = normalize(value)
-            if step in enabled:
+            if step in enabled and field != "win11debloat_args":
                 if field == "applied_background_path":
                     if value and not os.path.isfile(value):
                         raise ValueError(f"Background image does not exist: {value}")
@@ -80,6 +88,8 @@ def normalize_metadata_fields(data: dict):
         data[field] = value
     if "browser-installation" in enabled:
         package = data.get("selected_browser_package", "")
+        if not isinstance(package, str) or not package.strip():
+            raise ValueError("An enabled browser-installation step requires selected_browser_package.")
         data["selected_browser_package"] = normalize_chocolatey_packages([package])[0]
     data["include_browser_install"] = "browser-installation" in enabled
 
@@ -126,9 +136,10 @@ def build_install_plan(
 ) -> dict:
     preset = step_catalog.preset_by_key(preset_key)
     preset_plan = copy_metadata_value(preset.get("plan", {}))
+    preset_plan.update(external_config_fields(preset_plan))
     preset_items = {item["key"]: item for item in _normalize_plan_items(preset_plan.get("items"))}
     items = []
-    for slug in step_catalog.BOOL_OPTION_SLUGS + step_catalog.STEP_SLUGS:
+    for slug in step_catalog.STEP_SLUGS:
         raw_item = preset_items.get(slug, {})
         enabled = normalize_item(raw_item)["enabled"] if raw_item else False
         item = {
@@ -183,9 +194,9 @@ def normalize_item(item) -> dict:
 def _normalize_plan_items(items) -> list:
     if not isinstance(items, list):
         raise ValueError("Install plan field 'items' must be a list.")
-    known = step_catalog.BOOL_OPTION_SLUGS + step_catalog.STEP_SLUGS
+    known = step_catalog.STEP_SLUGS
     by_key = {}
-    for raw in items:
+    for raw in filter_deprecated_plan_items(items):
         item = normalize_item(raw)
         key = item["key"]
         if key in by_key:
@@ -224,6 +235,7 @@ def normalize_imported_plan(payload: dict, step_overrides: dict = None) -> dict:
     for key in metadata_keys():
         if key in payload:
             normalized[key] = payload.get(key)
+    normalized.update(external_config_fields(payload))
     validate_enabled_step_data(normalized)
     return normalized
 
@@ -252,37 +264,12 @@ def load_install_plan() -> dict:
 def save_install_plan(data: dict):
     normalized = normalize_imported_plan(copy_metadata_value(data))
     path = install_plan_path()
-    directory = os.path.dirname(path)
-    os.makedirs(directory, exist_ok=True)
-    temporary_path = None
-    try:
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory,
-                                         prefix=".install_plan-", suffix=".tmp", delete=False) as output:
-            temporary_path = output.name
-            json.dump(normalized, output, indent=2)
-            output.flush()
-            os.fsync(output.fileno())
-        os.replace(temporary_path, path)
-        temporary_path = None
-    finally:
-        if temporary_path is not None:
-            try:
-                os.remove(temporary_path)
-            except FileNotFoundError:
-                pass
-            except OSError:
-                logger.warning("Unable to remove incomplete install plan file: %s", temporary_path, exc_info=True)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    save_json_file_atomic(path, normalized)
 
 
 def mark_custom(data: dict):
     data["selected_preset_key"] = "custom"
-
-
-def find_item_index(items: list, key: str) -> int:
-    for i, item in enumerate(items):
-        if normalize_item(item)["key"] == key:
-            return i
-    return -1
 
 
 def set_item_enabled(data: dict, key: str, enabled: bool):
@@ -333,7 +320,7 @@ def visible_enabled_items(data: dict) -> list:
             continue
         if step_unavailable_reason(n["key"], data):
             continue
-        if n["key"] in set(step_catalog.BOOL_OPTION_SLUGS + step_catalog.STEP_SLUGS):
+        if n["key"] in step_catalog.STEP_SLUGS:
             if n["key"] == "browser-installation":
                 text = step_catalog.browser_step_text(str(data.get("selected_browser_name", "None")))
                 tooltip = step_catalog.browser_tooltip(str(data.get("selected_browser_package", "")))
@@ -356,11 +343,9 @@ def visible_enabled_items(data: dict) -> list:
 
 def set_browser(package_id: str, browser_name: str, internet_available: bool = True):
     data = load_install_plan()
-    items = [normalize_item(item) for item in data.get("items", [])]
-    idx = find_item_index(items, "browser-installation")
-    if idx >= 0:
-        items[idx]["enabled"] = True
-    data["items"] = items
+    set_item_enabled_for_preset(data, "browser-installation", True)
+    if package_id.strip().casefold() == EDGE_PACKAGE_ID:
+        set_item_enabled_for_preset(data, "remove-edge-permanently", False)
     data["selected_browser_name"] = browser_name
     data["selected_browser_package"] = package_id
     data["include_browser_install"] = True

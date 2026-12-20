@@ -94,10 +94,6 @@
         "apply_background": {
             "text": "Aplicar plano de fundo da área de trabalho",
             "tooltip": "Para completar a aparência de um sistema recém-limpo, o Talon define o plano de fundo da área de trabalho para um personalizado com a logomarca Raven. O plano de fundo exato pode ser configurado nas Configurações avançadas."
-        },
-        "developer_mode": {
-            "text": "Modo desenvolvedor (ocultar sobreposição de instalação)",
-            "tooltip": "Quando ativo, o Talon é executado sem mostrar a sobreposição de instalação em tela cheia."
         }
     },
     "browsers": {
@@ -121,7 +117,6 @@
         "dialog_title": "Erro",
         "stop_installation": "Parar instalação",
         "continue_anyways": "Continuar mesmo assim",
-        "developer_console_failed": "Falha ao iniciar a janela do console do Modo Desenvolvedor.\n{error}",
         "screen_launch_failed": "Falha ao iniciar a tela '{module_name}'.\n{error}",
         "screen_unexpected": "Ocorreu um erro inesperado na tela '{module_name}'.\n{error}",
         "config_not_found": "Arquivo de configuração não encontrado: {path}",

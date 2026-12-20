@@ -12,12 +12,6 @@
     {"key": "program-installation", "enabled": false},
     {"key": "group-policy", "enabled": false},
     {
-      "key": "developer-mode",
-      "text": "",
-      "tooltip": "",
-      "enabled": false
-    },
-    {
       "key": "remove-edge-permanently",
       "text": "",
       "tooltip": "",
@@ -80,7 +74,7 @@
       "WPFTweaksDisableStoreSearch"
     ]
   },
-  "win11debloat_args": "-Silent -RemoveApps -RemoveGamingApps -DisableGameBarIntegration -DisableTelemetry -DisableBing -DisableStoreSearchSuggestions -DisableWidgets -DisableCopilot -DisableDVR -DisableMouseAcceleration -DisableSettings365Ads -DisableSettingsHome -DisablePaintAI -DisableNotepadAI -DisableEdgeAI -DisableStickyKeys -DisableEdgeAds -DisableBraveBloat -DisableRecall -DisableAISvcAutoStart -DisableClickToDo -DisableSearchHistory -DisableDeliveryOptimization",
+  "win11debloat_args": "-Silent -RemoveApps -RemoveGamingApps -DisableGameBarIntegration -DisableTelemetry -DisableBing -DisableStoreSearchSuggestions -DisableWidgets -DisableCopilot -DisableDVR -DisableMouseAcceleration -DisableSettings365Ads -DisableSettingsHome -DisablePaintAI -DisableNotepadAI -DisableEdgeAI -DisableStickyKeys -DisableEdgeAds -DisableBraveBloat -DisableRecall -DisableAISvcAutoStart -DisableDeliveryOptimization",
   "registry_changes": [
     {
       "hive": "HKEY_CURRENT_USER",

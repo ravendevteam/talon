@@ -4,6 +4,8 @@ import os
 import sys
 
 from configuration_components.localization import t
+from utilities.util_arguments import filter_deprecated_plan_items, format_arguments
+from utilities.util_edge import EDGE_PACKAGE_ID
 
 
 def _slug_key(slug: str) -> str:
@@ -14,7 +16,7 @@ BROWSER_OPTIONS = [
     {
         "name": "Edge",
         "icon": "../../media/browser_edge.png",
-        "packageId": "microsoft-edge",
+        "packageId": EDGE_PACKAGE_ID,
         "tooltipKey": "browsers.edge.tooltip",
     },
     {
@@ -58,7 +60,6 @@ STEP_SLUGS = [
     "apply-background",
 ]
 
-BOOL_OPTION_SLUGS = ["developer-mode"]
 OPTIONAL_STEP_SLUGS = ["program-installation", "group-policy"]
 STANDARD_PRESET_KEY = "standard"
 
@@ -94,10 +95,6 @@ STEP_PRESENTATION = {
     "apply-background": {
         "textKey": "steps.apply_background.text",
         "tooltipKey": "steps.apply_background.tooltip",
-    },
-    "developer-mode": {
-        "textKey": "steps.developer_mode.text",
-        "tooltipKey": "steps.developer_mode.tooltip",
     },
 }
 
@@ -151,9 +148,7 @@ DEFAULT_WIN11DEBLOAT_ARGS = [
     "-DisableBraveBloat",
     "-DisableRecall",
     "-DisableAISvcAutoStart",
-    "-DisableClickToDo",
     "-DisableSnapLayouts",
-    "-DisableSearchHistory",
     "-DisableDeliveryOptimization",
 ]
 
@@ -194,6 +189,7 @@ def _normalize_preset(raw, fallback_key: str) -> dict:
         raise ValueError(f"Preset '{key}' version must be a positive integer.")
     if not isinstance(plan.get("items"), list):
         raise ValueError(f"Preset '{key}' items must be a list.")
+    plan["items"] = filter_deprecated_plan_items(plan["items"])
     seen = set()
     for item in plan["items"]:
         if not isinstance(item, dict) or not isinstance(item.get("key"), str) or not item["key"].strip():
@@ -203,7 +199,7 @@ def _normalize_preset(raw, fallback_key: str) -> dict:
             raise ValueError(f"Preset '{key}' contains duplicate step '{item_key}'.")
         if type(item.get("enabled", False)) is not bool:
             raise ValueError(f"Preset '{key}' step '{item_key}' requires a boolean enabled value.")
-        if item.get("enabled", False) and item_key not in BOOL_OPTION_SLUGS + STEP_SLUGS:
+        if item.get("enabled", False) and item_key not in STEP_SLUGS:
             raise ValueError(f"Unknown enabled step in preset '{key}': '{item_key}'.")
         seen.add(item_key)
     return {
@@ -262,7 +258,7 @@ def default_win11debloat_args():
 
 
 def default_win11debloat_args_text() -> str:
-    return " ".join(DEFAULT_WIN11DEBLOAT_ARGS)
+    return format_arguments(DEFAULT_WIN11DEBLOAT_ARGS)
 
 
 def browser_tooltip(package_id: str) -> str:

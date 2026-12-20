@@ -1,5 +1,4 @@
 import os
-import subprocess
 import sys
 import threading
 import json
@@ -8,14 +7,18 @@ import time
 import winreg
 from types import SimpleNamespace
 from utilities.util_logger import logger
+from utilities.util_arguments import is_deprecated_option
 from configuration_components import install_plan, step_catalog
+from configuration_components.config_validation import normalize_win11debloat_args, validate_config_payload
 from configuration_components.localization import t
 from screens import load as load_screen
 from utilities.util_error_popup import (
 	collect_recoverable_errors, get_warning_count, initialize_error_dialogs, record_warning, reset_warning_count,
 	set_headless_mode, show_error_popup,
 )
+from utilities.util_external_config import external_config_fields
 from utilities.util_json import load_json_file
+from utilities.util_windows_update import resolve_update_settings
 from PyQt5.QtWidgets import QApplication
 from PyQt5.QtCore import QObject, QEvent, QTimer, Qt, pyqtSignal
 from utilities.util_admin_check import ensure_admin
@@ -37,7 +40,7 @@ from ui_components.ui_title_text import UITitleText
 from ui_components.ui_loading_spinner import UILoadingSpinner
 
 _INSTALL_UI_BASE = None
-TALON_VERSION = "2026.9.26.18"
+TALON_VERSION = "2026.12.20.19"
 _COMPLETION_REGISTRY_PATH = r"Software\RavenTechnologiesGroup\Talon"
 DEBLOAT_STEPS = [
 	(
@@ -108,9 +111,6 @@ def command_line_help() -> str:
 		"General arguments:",
 		"  help=true             Show this help and exit. Default: false.",
 		"  headless=true         Skip configuration UI and run unattended.",
-		"                        Implies developer-mode. Default: false.",
-		"  developer-mode=true   Hide the installation overlay and show console output.",
-		"                        Still opens configuration unless headless=true.",
 		"                        Default: false.",
 		"  dry-run=true          Validate and preview steps without executing them.",
 		"                        Use headless=true for a console preview. Default: false.",
@@ -164,27 +164,6 @@ def _show_command_line_help():
 	print(command_line_help(), flush=True)
 
 
-def _launch_developer_console(raw_args) -> bool:
-	script_path = os.path.abspath(__file__)
-	python_cmd = [sys.executable, script_path] + list(raw_args)
-	command_line = subprocess.list2cmdline(python_cmd)
-	env = dict(os.environ)
-	env["TALON_DEV_CONSOLE"] = "1"
-	try:
-		subprocess.Popen(
-			["cmd.exe", "/k", command_line],
-			creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0),
-			env=env,
-		)
-		return True
-	except Exception as e:
-		logger.exception(f"Failed to launch developer console window: {e}")
-		show_error_popup(
-			t("errors.developer_console_failed", {"error": e}),
-			allow_continue=False,
-		)
-		return False
-
 def parse_args(argv=None):
 	def _parse_bool(value: str) -> bool:
 		v = str(value).strip().lower()
@@ -197,7 +176,6 @@ def parse_args(argv=None):
 	raw = sys.argv[1:] if argv is None else list(argv)
 	args = SimpleNamespace()
 	args.help = False
-	args.developer_mode = False
 	args.headless = False
 	args.dry_run = False
 	args.config = None
@@ -208,12 +186,12 @@ def parse_args(argv=None):
 	step_lookup = {slug: f"skip_{slug.replace('-', '_')}_step" for slug, _, _ in DEBLOAT_STEPS}
 	alias_lookup = {
 		"help": "help",
-		"developer-mode": "developer_mode",
 		"headless": "headless",
 		"dry-run": "dry_run",
 		"config": "config",
 	}
 
+	seen = {}
 	for token in raw:
 		if "=" not in token:
 			raise SystemExit(
@@ -223,24 +201,30 @@ def parse_args(argv=None):
 		key = key.strip().lower()
 		value = value.strip()
 
+		if is_deprecated_option(key):
+			continue
+
+		if key not in alias_lookup and key not in step_lookup:
+			raise SystemExit(
+				f"Unknown argument key '{key}'. Run help=true for usage. Supported keys: help, headless, dry-run, config, "
+				+ ", ".join(step_lookup.keys())
+			)
+
+		if key == "config":
+			normalized = os.path.normcase(os.path.abspath(value)) if value else ""
+		else:
+			normalized = _parse_bool(value)
+		if key in seen:
+			if seen[key] != normalized:
+				raise SystemExit(f"Conflicting values for argument '{key}'. Specify a single value.")
+			continue
+		seen[key] = normalized
+
 		if key in alias_lookup:
-			attr = alias_lookup[key]
-			if attr == "config":
-				args.config = value
-			else:
-				setattr(args, attr, _parse_bool(value))
-			continue
-
-		if key in step_lookup:
-			enabled = _parse_bool(value)
-			args.step_overrides[key] = enabled
-			setattr(args, step_lookup[key], not enabled)
-			continue
-
-		raise SystemExit(
-			f"Unknown argument key '{key}'. Run help=true for usage. Supported keys: help, developer-mode, headless, dry-run, config, "
-			+ ", ".join(step_lookup.keys())
-		)
+			setattr(args, alias_lookup[key], value if key == "config" else normalized)
+		else:
+			args.step_overrides[key] = normalized
+			setattr(args, step_lookup[key], not normalized)
 
 	return args
 
@@ -293,15 +277,14 @@ def _validate_execution_step_metadata(plan: dict, execution_steps, args, externa
 		for slug, enabled, _, _ in execution_steps
 	]
 	if external_config is not None:
-		if install_plan.is_item_enabled(plan, "debloat-windows-phase-one"):
-			config = external_scripts._extract_winutil_config(external_config)
-			if config is not None:
-				plan["winutil_config"] = config
-		if install_plan.is_item_enabled(plan, "debloat-windows-phase-two"):
-			arguments = external_scripts._extract_win11debloat_args(external_config)
-			if arguments is not None:
-				plan["win11debloat_args"] = arguments
+		plan.update(external_config_fields(external_config))
 	install_plan.validate_enabled_step_data(plan)
+	if install_plan.is_item_enabled(plan, "configure-updates"):
+		try:
+			resolve_update_settings()
+		except (OSError, ValueError) as error:
+			raise ValueError(f"{t('steps.configure_updates.text')}: {error}") from error
+	external_scripts.validate_bundled_scripts(plan)
 
 
 def _execution_config_path(args, plan: dict):
@@ -309,7 +292,7 @@ def _execution_config_path(args, plan: dict):
 	if install_plan.is_item_enabled(plan, "debloat-windows-phase-one"):
 		payload["WinUtil"] = plan["winutil_config"]
 	if install_plan.is_item_enabled(plan, "debloat-windows-phase-two"):
-		payload["Win11Debloat"] = {"Args": plan["win11debloat_args"].split()}
+		payload["Win11Debloat"] = {"Args": normalize_win11debloat_args(plan["win11debloat_args"])}
 	if not payload:
 		return None, False
 	fd, tmp_path = tempfile.mkstemp(prefix="talon_install_plan_runtime_", suffix=".json")
@@ -407,31 +390,38 @@ def _record_debloat_completion():
 
 
 def main(argv=None):
-	raw_args = sys.argv[1:] if argv is None else list(argv)
 	try:
 		args = parse_args(argv)
 	except (ValueError, SystemExit):
 		logger.exception("Invalid command-line arguments")
 		raise
+	set_headless_mode(args.headless)
+	try:
+		if not pre_checks.acquire_instance():
+			return
+	except OSError as error:
+		show_error_popup(t("errors.start_plan_failed", {"error": error}), allow_continue=False)
+		return
+	try:
+		_run(args)
+	finally:
+		pre_checks.release_instance()
+
+
+def _run(args):
 	if args.help:
 		_show_command_line_help()
 		return
-	set_headless_mode(args.headless)
-	if (
-		args.developer_mode
-		and not args.headless
-		and os.environ.get("TALON_DEV_CONSOLE") != "1"
-	):
-		if _launch_developer_console(raw_args):
-			return
-		sys.exit(1)
-	if args.headless:
-		args.developer_mode = True
 	if args.dry_run:
 		os.environ["TALON_DRY_RUN"] = "1"
 		logger.info("Dry-run mode enabled; execution steps will be previewed without modifying the system.")
 	external_config = None
-	if args.config:
+	if args.config is not None:
+		if not args.config:
+			show_error_popup(t("errors.config_load_failed", {
+				"label": "custom", "error": "The config argument requires a nonempty file path."
+			}), allow_continue=False)
+			return
 		config_path = os.path.abspath(args.config)
 		if not os.path.isfile(config_path):
 			msg = t("errors.config_not_found", {"path": config_path})
@@ -441,8 +431,7 @@ def main(argv=None):
 		args.config = config_path
 		try:
 			external_config = load_json_file(config_path)
-			if not isinstance(external_config, (dict, list)):
-				raise ValueError("Configuration must be a JSON object or a WinUtil selection list.")
+			validate_config_payload(external_config, install_plan.metadata_keys())
 		except Exception as error:
 			show_error_popup(t("errors.config_load_failed", {"label": "custom", "error": error}), allow_continue=False)
 			return
@@ -472,17 +461,17 @@ def main(argv=None):
 			logger.error(msg)
 			show_error_popup(msg, allow_continue=False)
 			return
-		for raw in plan.get("items", []):
-			if isinstance(raw, dict) and str(raw.get("key", "")).strip() == "developer-mode":
-				if bool(raw.get("enabled", False)):
-					args.developer_mode = True
-				break
 	else:
 		try:
 			if isinstance(external_config, dict) and "items" in external_config:
 				plan = install_plan.normalize_imported_plan(external_config, args.step_overrides)
 				execution_steps = _build_execution_steps_from_plan(plan)
+				external_config = None
 			else:
+				if args.step_overrides.get("browser-installation"):
+					raise ValueError(
+						"Headless browser-installation=true requires a full Talon plan with items and selected_browser_package."
+					)
 				args.skip_browser_installation_step = True
 				if isinstance(external_config, dict):
 					plan = {key: external_config[key] for key in install_plan.metadata_keys() if key in external_config}
@@ -523,7 +512,7 @@ def main(argv=None):
 	status_label = None
 	spinner = None
 	bus = None
-	if not args.developer_mode:
+	if not args.headless:
 		global _INSTALL_UI_BASE
 		try:
 			app, status_label, _INSTALL_UI_BASE, spinner, bus = _build_install_ui()
@@ -546,7 +535,7 @@ def main(argv=None):
 				_update_status(bus, status_label, t(message))
 				if args.dry_run:
 					logger.info(f"Dry-run: would run {slug} step")
-					if not args.headless and not args.developer_mode:
+					if not args.headless:
 						time.sleep(0.8)
 					continue
 				try:
@@ -614,7 +603,7 @@ def main(argv=None):
 		if exit_code and bus is None:
 			raise SystemExit(exit_code)
 
-	if args.developer_mode or args.headless:
+	if args.headless:
 		run_sequence()
 	else:
 		def start_thread():

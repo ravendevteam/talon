@@ -94,10 +94,6 @@
         "apply_background": {
             "text": "Nastavi ozadje namizja",
             "tooltip": "Da zapečati videz sveže očiščenega sistema, Talon nastavi ozadje namizja na prilagojeno ozadje z blagovno znamko Raven. Točno ozadje namizja je nastavljivo v naprednih nastavitvah."
-        },
-        "developer_mode": {
-            "text": "Način za razvijalce (skrij namestitveno prekrivno plast)",
-            "tooltip": "Ko je omogočen, se Talon zažene brez prikaza celozaslonske namestitvene prekrivne plasti."
         }
     },
     "browsers": {
@@ -121,7 +117,6 @@
         "dialog_title": "Napaka",
         "stop_installation": "Ustavi Namestitev",
         "continue_anyways": "Vseeno Nadaljuj",
-        "developer_console_failed": "Odpiranje okna konzole načina za razvijalce ni uspelo.\n{error}",
         "screen_launch_failed": "Neuspešen zagon ekrana '{module_name}'.\n{error}",
         "screen_unexpected": "Nepredvidena napaka na ekranu '{module_name}'.\n{error}",
         "config_not_found": "Datoteka za nastavitve ne obstaja: {path}",

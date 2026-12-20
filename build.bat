@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set FileVersion=1.0.0.15
+set FileVersion=1.0.0.0
 set "ROOT=%~dp0"
 set "SCRIPT_BUNDLE_DIR=%ROOT%external_scripts"
 pushd "%ROOT%" || exit /b 1
@@ -21,8 +21,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
 	"if ($bundle -ne $expected) { throw 'Invalid external script bundle directory' }; " ^
 	"if (Test-Path -LiteralPath $bundle) { Remove-Item -LiteralPath $bundle -Recurse -Force }; " ^
 	"New-Item -ItemType Directory -Path $bundle | Out-Null; " ^
-	"$u1 = 'https://github.com/ChrisTitusTech/winutil/releases/download/26.08.19/winutil.ps1'; " ^
-	"$u2 = 'https://api.github.com/repos/Raphire/Win11Debloat/zipball/2026.08.24'; " ^
+	"$u1 = 'https://github.com/ChrisTitusTech/winutil/releases/download/26.12.13/winutil.ps1'; " ^
+	"$u2 = 'https://api.github.com/repos/Raphire/Win11Debloat/zipball/2026.12.09'; " ^
 	"$o1 = Join-Path $bundle 'winutil.ps1'; " ^
 	"$zip2 = Join-Path $bundle 'win11debloat.zip'; " ^
 	"Invoke-WebRequest -Uri $u1 -OutFile $o1 -UseBasicParsing; " ^

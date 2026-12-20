@@ -12,6 +12,7 @@ if not __package__:
 
 from configuration_components.localization import t
 from utilities.util_admin_check import ensure_admin
+from utilities.util_edge import edge_installation_locations
 from utilities.util_error_popup import show_error_popup
 from utilities.util_file_cleanup import checked_cleanup_path, remove_path
 from utilities.util_logger import logger
@@ -23,28 +24,6 @@ _EDGE_APP_ID = "{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}"
 _EDGE_EXECUTABLES = ("msedge.exe", "msedge_proxy.exe", "msedge_pwa_launcher.exe")
 _VERSION_DIRECTORY = re.compile(r"\d+\.\d+\.\d+\.\d+", re.ASCII)
 _UPDATE_POLICY_PATH = r"SOFTWARE\Policies\Microsoft\EdgeUpdate"
-
-
-def _installation_locations():
-    locations = []
-    seen = set()
-    for variable, machine in (("ProgramFiles(x86)", True), ("ProgramW6432", True),
-                              ("ProgramFiles", True), ("LOCALAPPDATA", False)):
-        base = os.environ.get(variable)
-        if not base:
-            continue
-        if not os.path.isabs(base):
-            raise ValueError(f"Windows environment path {variable} is not absolute: {base}")
-        parent = os.path.join(os.path.abspath(base), "Microsoft")
-        application = os.path.join(parent, "Edge", "Application")
-        normalized = os.path.normcase(application)
-        if normalized not in seen:
-            checked_cleanup_path(application, parent)
-            locations.append((application, parent, machine))
-            seen.add(normalized)
-    if not locations:
-        raise RuntimeError("No Windows application directories are available for Edge removal.")
-    return locations
 
 
 def _checked_installation_path(path, parent):
@@ -220,7 +199,9 @@ def _limit_reinstallation():
 
 
 def _remove_edge():
-    locations = _installation_locations()
+    locations = edge_installation_locations()
+    if not locations:
+        raise RuntimeError("No Windows application directories are available for Edge removal.")
     application_roots = [application for application, _, _ in locations]
     for application, parent, _ in locations:
         _checked_installation_path(application, parent)

@@ -4,6 +4,7 @@ import subprocess
 import sys
 
 from configuration_components.localization import t
+from utilities.util_edge import EDGE_PACKAGE_ID, edge_installed
 from utilities.util_error_popup import show_error_popup
 from utilities.util_logger import logger
 from utilities.util_powershell_handler import run_powershell_command
@@ -83,9 +84,39 @@ def ensure_chocolatey():
         sys.exit(1)
 
 
+def is_preinstalled_edge(pkg_id: str) -> bool:
+    if pkg_id != EDGE_PACKAGE_ID:
+        return False
+    try:
+        return edge_installed()
+    except (OSError, ValueError) as error:
+        logger.warning("Unable to check Edge installation directories: %s", error)
+        return False
+
+
+def _choco_package_installed(pkg_id: str) -> bool:
+    try:
+        result = subprocess.run(
+            [get_choco_exe(), "list", pkg_id, "--local-only", "--exact", "--limit-output", "--no-color", "--id-only"],
+            stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=30, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        logger.warning("Unable to check installed Chocolatey package %s: %s", pkg_id, error)
+        return False
+    if result.returncode == 0:
+        return any(line.strip().casefold() == pkg_id for line in result.stdout.splitlines())
+    if result.returncode != 2:
+        logger.warning("Chocolatey lookup for %s failed with code %s", pkg_id, result.returncode)
+    return False
+
+
 def install_choco_package(pkg_id: str, display_name: str = None) -> bool:
     pkg_id = normalize_chocolatey_packages([pkg_id])[0]
     display_name = display_name or pkg_id
+    if is_preinstalled_edge(pkg_id) or _choco_package_installed(pkg_id):
+        logger.info("Skipping %s (%s), already installed.", display_name, pkg_id)
+        return True
     logger.info(f"Installing via Chocolatey: {display_name} ({pkg_id})")
     try:
         result = run_logged_process(

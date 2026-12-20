@@ -94,10 +94,6 @@
         "apply_background": {
             "text": "Desktop background लागू करा",
             "tooltip": "नुकत्याच debloat केलेल्या सिस्टम चा look पूर्ण करण्यासाठी, Talon एक custom Raven wallpaper सेट करते. कोणता wallpaper वापरायचा हे Advanced Settings मधून बदलता येते."
-        },
-        "developer_mode": {
-            "text": "Developer mode (installation overlay लपवा)",
-            "tooltip": "हा पर्याय चालू केल्यावर Talon full-screen installation overlay न दाखवता चालेल."
         }
     },
     "browsers": {
@@ -121,7 +117,6 @@
         "dialog_title": "Error",
         "stop_installation": "इन्स्टॉलेशन थांबवा",
         "continue_anyways": "तरीही continue करा",
-        "developer_console_failed": "Developer Mode console window सुरू करण्यात अयशस्वी.\n{error}",
         "screen_launch_failed": "'{module_name}' screen सुरू करण्यात अयशस्वी.\n{error}",
         "screen_unexpected": "'{module_name}' screen मध्ये अनपेक्षित error आला.\n{error}",
         "config_not_found": "Config file सापडली नाही: {path}",
