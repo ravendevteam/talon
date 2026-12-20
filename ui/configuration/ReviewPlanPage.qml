@@ -63,8 +63,7 @@ Item {
 		anchors.right: splitLine.left
 		anchors.leftMargin: 36
 		anchors.rightMargin: 24
-		property string hoveredTooltip: ""
-		property real hoveredTooltipY: 0
+		property Item hoveredRow: null
 
 		ListView {
 			id: configList
@@ -77,6 +76,7 @@ Item {
 			model: root.configItems
 
 			delegate: Item {
+				readonly property string tooltip: modelData.tooltip
 				width: configList.width
 				height: 42
 
@@ -100,13 +100,10 @@ Item {
 					anchors.bottom: parent.bottom
 					acceptedButtons: Qt.NoButton
 					hoverEnabled: true
-					onEntered: {
-						leftPanel.hoveredTooltip = modelData.tooltip
-						leftPanel.hoveredTooltipY = (parent.y - configList.contentY) + parent.height + 6
-					}
+					onEntered: leftPanel.hoveredRow = parent
 					onExited: {
-						if (leftPanel.hoveredTooltip === modelData.tooltip)
-							leftPanel.hoveredTooltip = ""
+						if (leftPanel.hoveredRow === parent)
+							leftPanel.hoveredRow = null
 					}
 				}
 
@@ -174,21 +171,28 @@ Item {
 		}
 
 		Rectangle {
-			visible: leftPanel.hoveredTooltip.length > 0
+			visible: leftTooltipText.text.length > 0
 			anchors.left: parent.left
 			anchors.right: parent.right
-			y: Math.min(Math.max(0, leftPanel.hoveredTooltipY), Math.max(0, leftPanel.height - height))
+			y: {
+				var row = leftPanel.hoveredRow
+				if (!row)
+					return 0
+				var top = row.y - configList.contentY
+				var below = top + row.height + 6
+				return below + height <= configList.height ? below : Math.max(0, top - height - 6)
+			}
 			height: leftTooltipText.implicitHeight + 16
 			color: "#0B0B0B"
 			border.width: 1
 			border.color: "#2A2A2A"
-			z: 40
+			z: presetDropdown.z + 1
 
 			Text {
 				id: leftTooltipText
 				anchors.fill: parent
 				anchors.margins: 8
-				text: leftPanel.hoveredTooltip
+				text: leftPanel.hoveredRow ? leftPanel.hoveredRow.tooltip : ""
 				wrapMode: Text.WordWrap
 				color: "#FFFFFF"
 				font.family: root.interFontFamily
